@@ -1,0 +1,77 @@
+{
+  "job_key": "青柠科技|Python 后端开发工程师（校招）|https://jobs.qingning-demo.example/python/12",
+  "verdicts": [
+    {
+      "requirement": "本科及以上学历",
+      "kind": "education",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "星海大学 · 计算机科学与技术 · 本科（2027 届）"
+      ],
+      "rationale": "学历符合硬性要求"
+    },
+    {
+      "requirement": "熟练使用 Python 与 SQL",
+      "kind": "skill",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "prj-1",
+        "Python / SQL（技能列表）"
+      ],
+      "rationale": "项目以 Python 为主，技能列表含 Python 与 SQL"
+    },
+    {
+      "requirement": "熟悉常用 Web 框架",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "prj-1"
+      ],
+      "rationale": "电商推荐系统使用 Django 搭建后端服务"
+    },
+    {
+      "requirement": "了解缓存与消息队列",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "partial",
+      "candidate_evidence": [
+        "exp-1",
+        "prj-1"
+      ],
+      "rationale": "Redis 缓存有实习与项目实践；消息队列暂无使用证据"
+    },
+    {
+      "requirement": "了解 Kafka 者优先",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "无 Kafka 使用证据，不得虚构"
+    },
+    {
+      "requirement": "2027 届应届毕业生优先",
+      "kind": "other",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "2027 年 6 月毕业，可参加 2027 届校招"
+      ],
+      "rationale": "符合校招对象要求"
+    }
+  ],
+  "score": 75.0,
+  "tier": "Moderate",
+  "gaps": [
+    {
+      "requirement": "了解 Kafka 者优先",
+      "kind": "skill",
+      "must_have": false
+    }
+  ],
+  "notes": "Python 后端核心栈达标，仅 Kafka 为可选加分项缺失。建议投递：Moderate 档，生成 Resume Positioning（emphasize）。",
+  "produced_by": "agent",
+  "produced_at": "2026-08-12T10:30:00+08:00"
+}

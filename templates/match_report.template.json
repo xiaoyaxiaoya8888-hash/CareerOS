@@ -1,0 +1,21 @@
+{
+  "job_key": "公司|岗位名称|JD URL",
+  "verdicts": [
+    {
+      "requirement": "与 jd_analysis.requirements 对应的要求原文",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": ["支撑判定的证据：Evidence Bank id 或候选画像中的事实"],
+      "rationale": "判定理由：为什么 met / partial / gap —— 这是匹配度可解释性的来源"
+    }
+  ],
+  "score": null,
+  "tier": "",
+  "gaps": [
+    {"requirement": "判定为 gap 或 partial 的要求原文", "kind": "skill", "must_have": false}
+  ],
+  "notes": "投递建议与理由",
+  "produced_by": "agent",
+  "produced_at": "ISO 时间戳"
+}

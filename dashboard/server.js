@@ -9,10 +9,22 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = 8420;
-const ROOT = __dirname;
-const JOB_POOL_PATH = path.join(ROOT, 'job_pool.csv');
-const FOLLOW_UP_PATH = path.join(ROOT, 'follow_up.csv');
+const PORT = Number(process.env.PORT) || 8420;
+// HTML/JS always come from this folder; the CSV files come from DATA_DIR.
+// Setting CAREEROS_DATA_DIR serves the synthetic demo without touching a
+// real dashboard:
+//
+//   CAREEROS_DATA_DIR=demo/dashboard node dashboard/server.js
+//
+// Note: dashboard writes go straight to the CSV read model, so hand-edits
+// from the UI can diverge from the Career Memory event log — the engine
+// surfaces exactly that with `careeros queue sync` (docs/adr/0002).
+const STATIC_ROOT = __dirname;
+const DATA_DIR = process.env.CAREEROS_DATA_DIR
+  ? path.resolve(process.env.CAREEROS_DATA_DIR)
+  : __dirname;
+const JOB_POOL_PATH = path.join(DATA_DIR, 'job_pool.csv');
+const FOLLOW_UP_PATH = path.join(DATA_DIR, 'follow_up.csv');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -102,36 +114,21 @@ async function handleUpdateStatus(req, res) {
     return sendJSON(res, 400, { ok: false, error: 'rowIndex must be a non-negative integer' });
   }
 
-  let header, dataRows;
+  // The pipeline stage machine (docs/adr/0005) reserves Offer/Rejected as
+  // post-submission outcomes. locateJobRow therefore refuses rows that are
+  // not already Submitted — the dashboard cannot close a job the pipeline
+  // never submitted — and applies the same staleness guard as the calendar.
+  let jobRow;
   try {
-    ({ header, dataRows } = readCSVRows(JOB_POOL_PATH));
+    jobRow = locateJobRow(rowIndex, company, job_title);
   } catch (e) {
-    return sendJSON(res, 500, { ok: false, error: 'Could not read job_pool.csv: ' + e.message });
+    return sendJSON(res, e.httpStatus || 500, { ok: false, error: e.message });
   }
 
-  const companyCol = header.indexOf('company');
-  const titleCol = header.indexOf('job_title');
-  const statusCol = header.indexOf('status');
-
-  if (statusCol === -1 || companyCol === -1 || titleCol === -1) {
-    return sendJSON(res, 500, { ok: false, error: 'job_pool.csv is missing an expected column' });
-  }
-  if (rowIndex >= dataRows.length) {
-    return sendJSON(res, 409, { ok: false, error: 'rowIndex out of range — the file may have changed, please refresh' });
-  }
-
-  const target = dataRows[rowIndex];
-  // job_pool.csv may have been rewritten (e.g. by the agent) between page
-  // load and this click, which would shift row positions — confirm the row
-  // at this index is still the same job before overwriting its status.
-  if (target[companyCol] !== company || target[titleCol] !== job_title) {
-    return sendJSON(res, 409, { ok: false, error: 'This row no longer matches — the dashboard data changed, please refresh and try again' });
-  }
-
-  target[statusCol] = status;
+  jobRow.target[jobRow.statusCol] = status;
 
   try {
-    writeCSVRows(JOB_POOL_PATH, header, dataRows);
+    writeCSVRows(JOB_POOL_PATH, jobRow.header, jobRow.dataRows);
   } catch (e) {
     return sendJSON(res, 500, { ok: false, error: 'Could not write job_pool.csv: ' + e.message });
   }
@@ -140,9 +137,11 @@ async function handleUpdateStatus(req, res) {
 }
 
 // Locate + verify a job_pool.csv row by index, checking it still matches the
-// company/job_title the client last saw (same staleness guard as above).
-// Returns { header, dataRows, companyCol, titleCol, stageCol, target } or
-// throws an Error with an httpStatus property for the caller to relay.
+// company/job_title the client last saw, and that it is at status Submitted.
+// Shared by update-status (Offer/Rejected) and the calendar endpoints, which
+// all only operate on already-submitted jobs (docs/adr/0005).
+// Returns { header, dataRows, statusCol, stageCol, target } or throws an
+// Error with an httpStatus property for the caller to relay.
 function locateJobRow(jobRowIndex, company, job_title) {
   if (!Number.isInteger(jobRowIndex) || jobRowIndex < 0) {
     const e = new Error('jobRowIndex must be a non-negative integer'); e.httpStatus = 400; throw e;
@@ -168,7 +167,7 @@ function locateJobRow(jobRowIndex, company, job_title) {
     const e = new Error('This job row no longer matches — the dashboard data changed, please refresh and try again'); e.httpStatus = 409; throw e;
   }
   if (target[statusCol] !== 'Submitted') {
-    const e = new Error('This job is not in the Submitted/Applied bucket — calendar events are only for already-applied jobs'); e.httpStatus = 409; throw e;
+    const e = new Error('This job is not Submitted — Offer/Rejected and calendar events only apply to already-submitted applications (docs/adr/0005)'); e.httpStatus = 409; throw e;
   }
   return { header, dataRows, statusCol, stageCol, target };
 }
@@ -340,7 +339,15 @@ const ROUTES = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = decodeURIComponent(req.url.split('?')[0]);
+  let urlPath;
+  try {
+    urlPath = decodeURIComponent(req.url.split('?')[0]);
+  } catch (e) {
+    // Malformed %-encoding must not take the server down.
+    res.writeHead(400);
+    res.end('Bad request');
+    return;
+  }
 
   if (req.method === 'POST' && ROUTES[urlPath]) {
     ROUTES[urlPath](req, res);
@@ -354,10 +361,12 @@ const server = http.createServer((req, res) => {
   }
 
   const servedPath = urlPath === '/' ? '/dashboard.html' : urlPath;
-  const filePath = path.join(ROOT, servedPath);
+  // CSV reads come from DATA_DIR; everything else (HTML/JS) from this folder.
+  const baseRoot = path.extname(servedPath).toLowerCase() === '.csv' ? DATA_DIR : STATIC_ROOT;
+  const filePath = path.join(baseRoot, servedPath);
 
-  // Prevent escaping the dashboard folder.
-  if (!filePath.startsWith(ROOT)) {
+  // Prevent escaping the served folder.
+  if (!filePath.startsWith(baseRoot)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -382,6 +391,9 @@ const server = http.createServer((req, res) => {
 // shouldn't be reachable from other devices on the network.
 server.listen(PORT, '127.0.0.1', () => {
   console.log('Dashboard running / 仪表盘已启动: http://localhost:' + PORT + '/dashboard.html');
+  if (DATA_DIR !== STATIC_ROOT) {
+    console.log('Data dir / 数据目录: ' + DATA_DIR);
+  }
   console.log('Keep this window open to keep serving; close it or press Ctrl+C to stop.');
   console.log('保持这个窗口开着；关掉窗口或按 Ctrl+C 即可停止服务。');
 });

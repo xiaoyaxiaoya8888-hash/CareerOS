@@ -1,0 +1,19 @@
+{
+  "goal_text": "自然语言求职目标原文，例如：AI / 大模型 / 后端开发方向，优先互联网大厂，接受北京/上海/深圳，期望月薪 15K+，2027 届校招",
+  "role_families": ["目标角色族，例如：AI/大模型应用开发", "后端开发"],
+  "secondary_role_families": [],
+  "roles_to_avoid": [],
+  "seniority": "",
+  "locations": ["北京", "上海", "深圳"],
+  "industries": [],
+  "company_preferences": [],
+  "compensation_min": 15000,
+  "compensation_max": null,
+  "remote_policy": "onsite",
+  "hard_constraints": [],
+  "dealbreakers": [],
+  "version": 1,
+  "derived_from_goal": true,
+  "confirmed_by": "",
+  "updated_at": ""
+}

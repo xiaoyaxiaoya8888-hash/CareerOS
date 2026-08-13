@@ -1,0 +1,19 @@
+{
+  "job_key": "公司|岗位名称|JD URL",
+  "base_resume_ref": "基准简历路径，如 workspace/materials/base_resume.md",
+  "selected_experiences": ["本岗位选用的 Evidence Bank 条目 id，如 prj-1、exp-2"],
+  "strength_level": "rephrase",
+  "bullets": [
+    {
+      "section": "简历板块（项目经历/实习经历/技能等）",
+      "claim": "改写后的简历子弹点 —— 只允许 reorder / emphasize / rephrase，不得引入证据之外的事实",
+      "evidence_ids": ["每条 claim 必须链接到 Evidence Bank 中的证据 id（Evidence Link）"],
+      "note": "为什么这样改写：对齐了 JD 的哪条要求"
+    }
+  ],
+  "excluded_claims": [
+    {"claim": "被排除的表述", "reason": "排除原因，如：JD 提及但候选人无证据，不虚构"}
+  ],
+  "produced_by": "agent",
+  "produced_at": "ISO 时间戳"
+}

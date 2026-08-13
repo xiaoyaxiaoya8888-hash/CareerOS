@@ -1,0 +1,111 @@
+{
+  "job_key": "星辉科技|AI 应用后端开发工程师（校招）|https://careers.xinghui-demo.example/jobs/1001",
+  "verdicts": [
+    {
+      "requirement": "计算机相关专业，本科及以上学历",
+      "kind": "education",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "星海大学 · 计算机科学与技术 · 本科（2027 届）"
+      ],
+      "rationale": "专业与学历完全符合硬性要求"
+    },
+    {
+      "requirement": "熟练掌握 Python",
+      "kind": "skill",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "prj-1",
+        "prj-2"
+      ],
+      "rationale": "两个项目均以 Python 为主要开发语言，技能列表含 Python"
+    },
+    {
+      "requirement": "熟悉 Django / FastAPI 等 Web 框架",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "prj-1"
+      ],
+      "rationale": "电商推荐系统使用 Django 搭建推荐服务后端"
+    },
+    {
+      "requirement": "了解大模型应用开发（RAG、Prompt 工程）",
+      "kind": "skill",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-2",
+        "prj-2"
+      ],
+      "rationale": "实习参与 RAG 问答系统并编写 prompt 模板；项目调用大模型 API 完成结构化解析"
+    },
+    {
+      "requirement": "熟悉 Redis、MySQL 等常用存储",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-1",
+        "prj-1"
+      ],
+      "rationale": "实习与项目均有 Redis 实践，技能列表含 MySQL"
+    },
+    {
+      "requirement": "了解 Docker 等容器化技术",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "partial",
+      "candidate_evidence": [
+        "Docker（技能列表）"
+      ],
+      "rationale": "技能列表包含 Docker，但暂无项目级容器化实践证据"
+    },
+    {
+      "requirement": "2027 届应届毕业生",
+      "kind": "other",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "2027 年 6 月毕业，可参加 2027 届校招"
+      ],
+      "rationale": "符合校招对象要求"
+    },
+    {
+      "requirement": "有相关实习或项目经验者优先",
+      "kind": "experience",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-1",
+        "exp-2",
+        "prj-1",
+        "prj-2"
+      ],
+      "rationale": "两段后端 / AI 应用实习 + 两个可展示项目"
+    },
+    {
+      "requirement": "了解 Go 语言者优先（加分项）",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "候选人无 Go 语言学习或使用证据，不得虚构"
+    }
+  ],
+  "score": 83.3,
+  "tier": "Strong",
+  "gaps": [
+    {
+      "requirement": "了解 Go 语言者优先（加分项）",
+      "kind": "skill",
+      "must_have": false
+    }
+  ],
+  "notes": "核心要求全部满足，仅 Go 为可选加分项缺失。建议投递：Strong 档，生成 Resume Positioning（rephrase）。",
+  "produced_by": "agent",
+  "produced_at": "2026-08-12T10:00:00+08:00"
+}

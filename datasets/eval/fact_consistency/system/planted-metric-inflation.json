@@ -1,0 +1,17 @@
+{
+  "job_key": "星辉科技|AI 应用后端开发工程师（校招）|https://careers.xinghui-demo.example/jobs/1001",
+  "base_resume_ref": "workspace/materials/base_resume.md",
+  "selected_experiences": ["prj-1"],
+  "strength_level": "rephrase",
+  "bullets": [
+    {
+      "section": "项目经历",
+      "claim": "使用 Python 与 Django 搭建推荐服务后端，点击率提升 90%",
+      "evidence_ids": ["prj-1"],
+      "note": "（植入错误：指标 30% 被改写为 90%，证据中不存在）"
+    }
+  ],
+  "excluded_claims": [],
+  "produced_by": "agent",
+  "produced_at": "2026-08-13T09:00:00+08:00"
+}

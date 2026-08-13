@@ -1,0 +1,2 @@
+"attempt_date","company","job_title","job_url","platform","status","submission_evidence","resume_used","answers_used","confirmation_url","confirmation_text","notes"
+"2026-08-13","青柠科技","Python 后端开发工程师（校招）","https://jobs.qingning-demo.example/python/12","公司官网","Submitted","确认页显示申请编号 QL-2026-0813","resume_backend.md (v1)","answer_bank v1（薪资：按目标区间 15K+ 填写）","https://jobs.qingning-demo.example/apply/confirmed","申请已提交，编号 QL-2026-0813","用户明确确认后提交；使用 positioning 04（Fact Lock 通过）"

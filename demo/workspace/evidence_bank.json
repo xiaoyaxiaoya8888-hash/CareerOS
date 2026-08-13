@@ -1,0 +1,87 @@
+{
+  "evidences": [
+    {
+      "id": "exp-1",
+      "kind": "internship",
+      "title": "云帆智能 · 订单服务后端实习",
+      "organization": "云帆智能",
+      "period": "2025-06 ~ 2025-09",
+      "role": "后端开发实习生",
+      "facts": [
+        "参与订单服务开发与维护",
+        "使用 Spring Boot 与 Redis 缓存",
+        "订单查询接口延迟从 200ms 优化到 80ms",
+        "接口 QPS 达到 5000"
+      ],
+      "artifacts": ["https://yunfan-demo.example/interns/zhou-lan"],
+      "verified_by": "实习证明",
+      "notes": ""
+    },
+    {
+      "id": "exp-2",
+      "kind": "internship",
+      "title": "极点网络 · AI 应用实习",
+      "organization": "极点网络",
+      "period": "2026-03 ~ 2026-06",
+      "role": "AI 应用实习生",
+      "facts": [
+        "参与 RAG 问答系统开发",
+        "使用向量数据库与 embedding 检索",
+        "文档召回准确率达到 85%",
+        "编写 prompt 模板并评测回复质量"
+      ],
+      "artifacts": ["https://jidian-demo.example/ai-interns"],
+      "verified_by": "实习证明",
+      "notes": ""
+    },
+    {
+      "id": "prj-1",
+      "kind": "project",
+      "title": "电商推荐系统",
+      "organization": "星海大学",
+      "period": "2025-03 ~ 2025-08",
+      "role": "核心开发",
+      "facts": [
+        "使用 Python 与 Redis 实现推荐接口",
+        "使用 Django 搭建推荐服务后端",
+        "点击率提升 30%",
+        "基于 100万 条用户行为数据",
+        "获得校创新大赛一等奖"
+      ],
+      "artifacts": ["https://github.com/zhou-lan-demo/reco-system"],
+      "verified_by": "GitHub 仓库 + 获奖证书",
+      "notes": ""
+    },
+    {
+      "id": "prj-2",
+      "kind": "project",
+      "title": "基于大模型的 JD 解析工具",
+      "organization": "星海大学",
+      "period": "2026-02 ~ 2026-05",
+      "role": "独立开发",
+      "facts": [
+        "调用大模型 API 完成 JD 结构化解析",
+        "自建 500 条标注数据测试集",
+        "解析字段准确率达到 92%",
+        "提供可解释的字段置信度标注"
+      ],
+      "artifacts": ["https://github.com/zhou-lan-demo/jd-parser"],
+      "verified_by": "GitHub 仓库 + 课程设计答辩",
+      "notes": ""
+    },
+    {
+      "id": "cert-1",
+      "kind": "certificate",
+      "title": "大学英语六级（CET-6）",
+      "organization": "",
+      "period": "2025-12",
+      "role": "",
+      "facts": [
+        "大学英语六级（CET-6）通过"
+      ],
+      "artifacts": [],
+      "verified_by": "成绩单",
+      "notes": ""
+    }
+  ]
+}

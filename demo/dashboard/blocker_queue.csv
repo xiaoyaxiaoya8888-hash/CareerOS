@@ -1,0 +1,2 @@
+"date","company","job_title","job_url","blocker_category","what_happened","why_blocked","can_retry","next_retry_strategy","user_action_needed","status"
+"2026-08-13","蓝鲸网络","Java 后端开发工程师（校招）","https://careers.lanjing-demo.example/jobs/2007","登录验证/2FA","填表过程中触发账号登录与二次验证","按安全边界：禁止绕过登录、2FA","是","用户手动登录后恢复填写","手动完成登录验证","已解决"

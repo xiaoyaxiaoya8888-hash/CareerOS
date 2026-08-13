@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JobHuntBot Dashboard · 求职进度看板</title>
+<title>CareerOS Dashboard · 求职进度看板</title>
 <style>
   :root {
     --surface-1:      #fcfcfb;
@@ -169,7 +169,7 @@
 <body>
 
 <header>
-  <h1>JobHuntBot Dashboard · 求职进度看板</h1>
+  <h1>CareerOS Dashboard · 求职进度看板</h1>
   <div class="btn-row">
     <span class="meta" id="last-updated"></span>
     <button class="btn" id="theme-toggle">🌓</button>
@@ -203,6 +203,11 @@
           <div class="label">已结束</div>
           <div class="value" id="tile-ended">–</div>
           <div class="sub">拿到 offer 或已被拒</div>
+        </button>
+        <button class="tile" data-view="queue">
+          <div class="label">待确认</div>
+          <div class="value" id="tile-awaiting">–</div>
+          <div class="sub">表单已填完，停在确认关口 · 查看全部队列</div>
         </button>
       </div>
 
@@ -273,6 +278,16 @@
       <div id="pending-open-list"></div>
       <div class="section-title" id="pending-notopen-title">未开 / 状态不明</div>
       <div id="pending-notopen-list"></div>
+    </div>
+
+    <div id="queue-view" class="hidden">
+      <div class="view-header">
+        <div><button class="back-link" data-back>← 返回</button><h2>投递队列 · Pipeline</h2></div>
+        <div class="filters">
+          <input type="text" id="queue-search" placeholder="搜索公司…">
+        </div>
+      </div>
+      <div id="queue-list"></div>
     </div>
 
     <div id="ended-view" class="hidden">
@@ -370,6 +385,7 @@
     renderHome();
     renderApplied();
     renderPending();
+    renderQueue();
     renderEnded();
     renderCalendar();
   }
@@ -398,7 +414,13 @@
     return row.cohort_match_status === 'Yes';
   }
   function esc(s) {
-    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    // Escape everything that can break out of a text node or a
+    // double-quoted attribute: CSV data is untrusted input here.
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function safeUrl(u) {
+    return /^https?:\/\//i.test(String(u || ''));
   }
   function escMultiline(s) {
     return esc(s).replace(/\n/g, '<br>');
@@ -446,14 +468,34 @@
     return (last.event_type ? last.event_type + '：' : '') + (last.next_action || last.status || '进行中');
   }
 
+  // Match Score / Match Tier come from job_pool.csv's engine-stamped columns
+  // (careeros match compute + queue set-match) — never hand-written.
+  function matchScoreChip(r) {
+    const score = (r.match_score || '').trim();
+    if (!score) return '';
+    const tier = (r.match_tier || '').trim();
+    let cls = 'chip';
+    if (tier === 'Strong') cls += ' chip-good';
+    else if (tier === 'Moderate') cls += ' chip-warning';
+    else if (tier === 'No-fit') cls += ' chip-critical';
+    return `<span class="chip ${cls}">匹配 ${esc(score)} · ${esc(tier || '?')}</span>`;
+  }
+  function reviewChip(r) {
+    if (r.review_decision === 'approved') return '<span class="chip chip-good">审核通过</span>';
+    if (r.review_decision === 'rejected') return '<span class="chip chip-critical">审核拒绝</span>';
+    return '';
+  }
+
   // ---------- home tiles ----------
   function renderHome() {
     const applied = data.jobPool.filter(r => r.status === 'Submitted');
     const ended = data.jobPool.filter(r => r.status === 'Offer' || r.status === 'Rejected');
-    const pending = data.jobPool.filter(r => r.status === 'Pending' || r.status === 'Needs user');
+    const pending = data.jobPool.filter(r => r.status === 'Pending' || r.status === 'NeedsUser');
+    const awaiting = data.jobPool.filter(r => r.status === 'AwaitingSubmit');
     document.getElementById('tile-applied').textContent = applied.length;
     document.getElementById('tile-pending').textContent = pending.length;
     document.getElementById('tile-ended').textContent = ended.length;
+    document.getElementById('tile-awaiting').textContent = awaiting.length;
   }
 
   // ---------- card builder ----------
@@ -528,16 +570,18 @@
               <div class="tags">
                 <span class="chip ${catChipClass(cat)}">${esc(cat)}</span>
                 <span class="chip ${mode.cls}">${esc(mode.label)}</span>
+                ${matchScoreChip(r)}
               </div>
             </div>
             <div class="card-right">投递于 ${esc(submittedDateFor(r))}</div>
           </div>
           <div class="detail">
             <dt>职位/城市</dt><dd>${esc(r.job_title)} · ${esc(r.location)}</dd>
+            ${r.resume_variant ? `<dt>简历版本</dt><dd>${esc(r.resume_variant)}</dd>` : ''}
             <dt>岗位描述（JD）</dt><dd>${jd ? escMultiline(jd) : '暂未记录，可在 application_log.csv 的 job_description 列补充'}</dd>
             <dt>备注</dt><dd>${esc(r.notes)}</dd>
             <dt>next_action</dt><dd>${esc(r.next_action)}</dd>
-            ${r.job_url ? `<dt>链接</dt><dd><a href="${esc(r.job_url)}" target="_blank" rel="noopener">${esc(r.job_url)}</a></dd>` : ''}
+            ${r.job_url ? `<dt>链接</dt><dd>${safeUrl(r.job_url) ? `<a href="${esc(r.job_url)}" target="_blank" rel="noopener">${esc(r.job_url)}</a>` : esc(r.job_url)}</dd>` : ''}
             <dt>跟进时间线</dt><dd>${timeline}</dd>
             <div class="end-progress">
               <button class="btn end-trigger">进度已结束</button>
@@ -577,7 +621,7 @@
     const citySel = document.getElementById('pending-filter-city');
     const search = document.getElementById('pending-search');
 
-    let rows = data.jobPool.filter(r => r.status === 'Pending' || r.status === 'Needs user');
+    let rows = data.jobPool.filter(r => r.status === 'Pending' || r.status === 'NeedsUser');
 
     if (catSel.options.length <= 1) {
       [...new Set(rows.map(category))].sort().forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; catSel.appendChild(o); });
@@ -601,6 +645,7 @@
             <div class="tags">
               <span class="chip ${catChipClass(cat)}">${esc(cat)}</span>
               <span class="chip">优先级 ${esc(r.priority)}</span>
+              ${matchScoreChip(r)}
               ${unclearChip}
             </div>
           </div>
@@ -609,7 +654,7 @@
         <div class="detail">
           <dt>next_action</dt><dd>${esc(r.next_action)}</dd>
           <dt>备注</dt><dd>${esc(r.notes)}</dd>
-          ${r.job_url ? `<dt>链接</dt><dd><a href="${esc(r.job_url)}" target="_blank" rel="noopener">${esc(r.job_url)}</a></dd>` : ''}
+          ${r.job_url ? `<dt>链接</dt><dd>${safeUrl(r.job_url) ? `<a href="${esc(r.job_url)}" target="_blank" rel="noopener">${esc(r.job_url)}</a>` : esc(r.job_url)}</dd>` : ''}
         </div>`;
       return cardEl(html);
     }
@@ -637,6 +682,68 @@
       notOpenRows.forEach(r => notOpenEl.appendChild(rowCard(r)));
     }
     catSel.onchange = draw; prioSel.onchange = draw; citySel.onchange = draw; search.oninput = draw;
+    draw();
+  }
+
+  // ---------- queue view (pipeline board) ----------
+  // Grouped by pipeline stage (stage names come from the engine —
+  // careeros/queue.py STAGES, e.g. NeedsUser, no space). Display order
+  // puts the active pre-submit chain first (Review → AwaitingSubmit),
+  // then waiting/blocked stages, then post-submit outcomes. Within a
+  // stage, rows sort by Match Score descending so the best-fit leads
+  // are on top — the same order `careeros queue review` presents.
+  const QUEUE_STAGES = ['Review', 'Approved', 'Filling', 'AwaitingSubmit',
+    'Pending', 'NeedsUser', 'Blocked', 'Skipped', 'Submitted', 'Offer', 'Rejected'];
+
+  function renderQueue() {
+    const listEl = document.getElementById('queue-list');
+    const search = document.getElementById('queue-search');
+
+    function draw() {
+      const q = search.value.trim().toLowerCase();
+      listEl.innerHTML = '';
+      let any = false;
+      QUEUE_STAGES.forEach(stage => {
+        let rows = data.jobPool.filter(r => r.status === stage);
+        if (q) rows = rows.filter(r =>
+          (r.company || '').toLowerCase().includes(q) || (r.job_title || '').toLowerCase().includes(q));
+        rows.sort((a, b) => (parseFloat(b.match_score) || 0) - (parseFloat(a.match_score) || 0));
+        if (!rows.length) return;
+        any = true;
+        const title = document.createElement('div');
+        title.className = 'section-title';
+        title.textContent = stage + '（' + rows.length + '）';
+        listEl.appendChild(title);
+        rows.forEach(r => {
+          const cat = category(r);
+          const html = `
+            <div class="card-top">
+              <div>
+                <div class="card-title">${esc(r.company)} · ${esc(r.job_title)}</div>
+                <div class="card-sub">${esc(r.location)} · ${esc(r.role_family)}</div>
+                <div class="tags">
+                  <span class="chip ${catChipClass(cat)}">${esc(cat)}</span>
+                  ${matchScoreChip(r)}
+                  ${reviewChip(r)}
+                </div>
+              </div>
+              <div class="card-right">${esc(r.resume_variant)}</div>
+            </div>
+            <div class="detail">
+              ${r.current_stage ? `<dt>面试阶段</dt><dd>${esc(r.current_stage)}</dd>` : ''}
+              <dt>next_action</dt><dd>${esc(r.next_action)}</dd>
+              ${r.resume_variant ? `<dt>简历版本</dt><dd>${esc(r.resume_variant)}</dd>` : ''}
+              ${r.skip_reason ? `<dt>跳过原因</dt><dd>${esc(r.skip_reason)}</dd>` : ''}
+              ${r.blocker ? `<dt>卡点</dt><dd>${esc(r.blocker)}</dd>` : ''}
+              ${r.match_report_ref ? `<dt>匹配报告</dt><dd>${esc(r.match_report_ref)}</dd>` : ''}
+              ${r.job_url ? `<dt>链接</dt><dd>${safeUrl(r.job_url) ? `<a href="${esc(r.job_url)}" target="_blank" rel="noopener">${esc(r.job_url)}</a>` : esc(r.job_url)}</dd>` : ''}
+            </div>`;
+          listEl.appendChild(cardEl(html));
+        });
+      });
+      if (!any) listEl.innerHTML = '<div class="empty">没有匹配的记录</div>';
+    }
+    search.oninput = draw;
     draw();
   }
 
@@ -867,7 +974,7 @@
 
   // ---------- navigation ----------
   function showView(name) {
-    ['home','applied','pending','ended'].forEach(v => {
+    ['home','applied','pending','queue','ended'].forEach(v => {
       document.getElementById(v + '-view').classList.toggle('hidden', v !== name);
     });
   }

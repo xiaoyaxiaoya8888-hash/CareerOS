@@ -1,6 +1,6 @@
 # Setup Workflow
 
-Use this reference when initializing JobHuntBot for a new user or refreshing their job-search operating system.
+Use this reference when initializing CareerOS for a new user or refreshing their job-search operating system.
 
 This document is the agent's SOP, not a form for the user to complete manually. Guide the user through setup conversationally. Draft files and templates for them whenever possible.
 
@@ -32,7 +32,7 @@ For a first run, collect only:
 - Work authorization and sponsorship rules.
 - Resume files and file formats.
 - Resume mode: Volume or Precision. Default to Volume.
-- Voluntary self-ID strategy: tell the user that if they do not choose, JobHuntBot will default to `Prefer not to say` / decline / leave blank when available.
+- Voluntary self-ID strategy: tell the user that if they do not choose, CareerOS will default to `Prefer not to say` / decline / leave blank when available.
 - Custom answer policy: draft first, ask once before reuse.
 - Must-skip rules.
 - Intended job boards/accounts.
@@ -117,21 +117,35 @@ Recommended sheets:
 - `resume_rules.csv`: role-to-resume mapping and tailoring threshold.
 - `automation_rules.csv`: lessons learned and rule changes from repeated blockers.
 
-Every attempted job must have a final state: `Submitted`, `Skipped`, `Blocked`, `Needs user`, or `Pending`.
+In CareerOS the dashboard is the CSV read model and the workspace holds the artifacts and the append-only Career Memory (`workspace/career_memory/events.jsonl`). Prefer the engine commands (`careeros queue ...`, `careeros memory ...`) over hand-editing CSVs — engine writes keep the event log and CSVs consistent, and `careeros queue sync` reports conflicts when a human edits a CSV by hand.
 
-Status meanings:
+Every attempted job must have a final stage in the pipeline state machine (docs/adr/0005):
 
-- `Submitted`: explicit confirmation evidence was observed.
+```
+Pending -> Review -> Approved -> Filling -> AwaitingSubmit -> Submitted
+                                                        └-> Offer | Rejected
+Skipped / Blocked / NeedsUser are legal exits at pre-submit stages.
+```
+
+Stage meanings:
+
+- `Pending`: discovered, awaiting JD analysis and match scoring.
+- `Review`: match report ready, awaiting the user's approve/reject decision.
+- `Approved`: user agreed to apply; awaiting form filling.
+- `Filling`: form filling in progress.
+- `AwaitingSubmit`: form filled; **stopped at the Confirmation Gate**, awaiting explicit user confirmation.
+- `Submitted`: the user explicitly confirmed (`AwaitingSubmit -> Submitted`, actor=user, decision=confirmed) and confirmation evidence was recorded.
+- `Blocked`: the agent attempted but automation could not safely complete it (CAPTCHA, login, 2FA — never bypassed).
+- `NeedsUser`: the agent cannot decide or proceed because a user-owned fact or action is missing, such as sponsorship, work authorization, compensation, relocation, login, upload, or a sensitive answer.
 - `Skipped`: the job was intentionally skipped, with a reason.
-- `Blocked`: the agent attempted but automation could not safely complete it.
-- `Needs user`: the agent cannot decide or proceed because a user-owned fact or action is missing, such as sponsorship, work authorization, compensation, relocation, CAPTCHA, login, upload, or a sensitive answer.
-- `Pending`: the job appears worth later review or application, and there is no known blocker beyond normal user review or prerequisites already listed.
+
+`job_pool.csv` carries the match result per row: `match_score`, `match_tier`, `review_decision`, `match_report_ref`, `jd_analysis_ref` (engine-stamped, never hand-written).
 
 Use `application_log.csv` for evidence and audit trail. Use `job_pool.csv` for the current state of each job.
 
 For lead-finding-only trials, do not create application log rows. No application attempt occurred. Use `job_pool.csv` for found jobs, `daily_dashboard.csv` for counts, `blocker_queue.csv` for user-dependent blockers, and `automation_rules.csv` for lessons learned.
 
-If a posting explicitly conflicts with an unknown high-impact fact, mark it `Needs user`, not `Pending`. Example: if sponsorship is `TBD` and the job says candidates needing sponsorship now or in the future cannot be considered, ask the user to confirm sponsorship before deciding whether to apply or skip.
+If a posting explicitly conflicts with an unknown high-impact fact, mark it `NeedsUser`, not `Pending`. Example: if sponsorship is `TBD` and the job says candidates needing sponsorship now or in the future cannot be considered, ask the user to confirm sponsorship before deciding whether to apply or skip.
 
 ## 3. Application Rules
 
@@ -179,9 +193,11 @@ If the user is unsure, recommend Volume mode:
 - Use short, low-friction applications.
 - Promote a specific high-fit role to Precision when it is worth extra work.
 
-JobHuntBot can use external fit signals from tools like Jobright or Simplify when the user already uses them. These tools are optional, not required.
+CareerOS computes the Match Score itself: the agent writes a Match Report (one Verdict per JD requirement, with evidence and rationale) and the engine stamps the score (`careeros match compute`) with a public formula. That score — never a hand-written number — is the primary fit signal, and it is stored on the lead via `careeros queue set-match`.
 
-If no external fit score is available, estimate fit qualitatively from:
+CareerOS can also use external fit signals from tools like Jobright or Simplify when the user already uses them. These tools are optional, not required.
+
+If no JD analysis was run yet, estimate fit qualitatively from:
 
 - Role/title match.
 - Required years and level match.
@@ -191,7 +207,7 @@ If no external fit score is available, estimate fit qualitatively from:
 - Candidate story coherence.
 - Form complexity versus expected conversion value.
 
-Do not present qualitative fit as a precise score unless the source provides one. Use labels such as `High`, `Medium`, `Low`, or `Stretch`.
+Do not present qualitative fit as a precise score. Use labels such as `High`, `Medium`, `Low`, or `Stretch`.
 
 For Volume mode, create role families such as:
 
@@ -259,7 +275,7 @@ Voluntary self-ID strategy:
 - During onboarding, ask only for the user's strategy, not detailed identity answers.
 - Default to `Prefer not to say`, decline, or leave blank when available.
 - If the user wants exact answers used, store them only in their private candidate profile.
-- If the user does not choose a strategy, explicitly tell them JobHuntBot will default to non-disclosure and will not guess identity information.
+- If the user does not choose a strategy, explicitly tell them CareerOS will default to non-disclosure and will not guess identity information.
 
 Custom answer policy:
 
@@ -282,7 +298,7 @@ Default application question behavior:
 Before a long run or Goal-mode run, run a lead-finding-only trial first:
 
 1. Find 3-5 roles from intended sources.
-2. Classify each as `Pending`, `Skipped`, `Needs user`, or `Blocked`.
+2. Classify each as `Pending`, `Skipped`, `NeedsUser`, or `Blocked`.
 3. Explain the reason for each status.
 4. Update `job_pool.csv`, `daily_dashboard.csv`, blocker records, and automation rules.
 5. Do not submit applications.

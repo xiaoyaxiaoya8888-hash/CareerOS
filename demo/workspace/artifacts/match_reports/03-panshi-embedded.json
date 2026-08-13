@@ -1,0 +1,83 @@
+{
+  "job_key": "磐石制造|嵌入式软件开发工程师|https://jobs.panshi-demo.example/embedded/77",
+  "verdicts": [
+    {
+      "requirement": "电子、通信等相关专业",
+      "kind": "education",
+      "must_have": true,
+      "verdict": "gap",
+      "candidate_evidence": [
+        "计算机科学与技术专业"
+      ],
+      "rationale": "计算机专业不属于电子 / 通信方向，硬性要求不满足"
+    },
+    {
+      "requirement": "精通 C/C++ 编程",
+      "kind": "skill",
+      "must_have": true,
+      "verdict": "partial",
+      "candidate_evidence": [
+        "C（技能列表）"
+      ],
+      "rationale": "技能列表含 C，但无 C++ 学习或使用证据"
+    },
+    {
+      "requirement": "熟悉 RTOS、单片机开发",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "无嵌入式系统开发经验"
+    },
+    {
+      "requirement": "3 年以上嵌入式开发经验",
+      "kind": "experience",
+      "must_have": true,
+      "verdict": "gap",
+      "candidate_evidence": [
+        "2027 届应届毕业生"
+      ],
+      "rationale": "应届生无全职嵌入式经验，硬性要求不满足"
+    },
+    {
+      "requirement": "参与硬件联调与量产支持",
+      "kind": "other",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "无硬件联调相关经历"
+    }
+  ],
+  "score": 10.0,
+  "tier": "No-fit",
+  "gaps": [
+    {
+      "requirement": "电子、通信等相关专业",
+      "kind": "education",
+      "must_have": true
+    },
+    {
+      "requirement": "精通 C/C++ 编程",
+      "kind": "skill",
+      "must_have": true
+    },
+    {
+      "requirement": "熟悉 RTOS、单片机开发",
+      "kind": "skill",
+      "must_have": false
+    },
+    {
+      "requirement": "3 年以上嵌入式开发经验",
+      "kind": "experience",
+      "must_have": true
+    },
+    {
+      "requirement": "参与硬件联调与量产支持",
+      "kind": "other",
+      "must_have": false
+    }
+  ],
+  "notes": "两个 must-have 要求（专业方向、3 年经验）判定为 gap，引擎将分数封顶在 40 以下并强制 No-fit —— 防止硬门槛被软技能分数稀释。建议：跳过，并在批量审核中由用户确认。",
+  "produced_by": "agent",
+  "produced_at": "2026-08-12T10:20:00+08:00"
+}

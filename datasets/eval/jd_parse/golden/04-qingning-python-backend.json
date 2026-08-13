@@ -1,0 +1,26 @@
+{
+  "job_key": "青柠科技|Python 后端开发工程师（校招）|https://jobs.qingning-demo.example/python/12",
+  "role_title": "Python 后端开发工程师（校招）",
+  "company": "青柠科技",
+  "summary": "内容平台后端岗位：后端服务开发与维护，参与推荐与搜索功能迭代，面向 2027 届应届生。",
+  "responsibilities": [
+    {"text": "负责内容平台后端服务的开发与维护", "confidence": "high"},
+    {"text": "参与推荐与搜索服务的功能迭代", "confidence": "high"},
+    {"text": "编写自动化测试，保障服务质量", "confidence": "high"}
+  ],
+  "requirements": [
+    {"text": "本科及以上学历", "kind": "education", "must_have": true, "confidence": "high"},
+    {"text": "熟练使用 Python 与 SQL", "kind": "skill", "must_have": true, "confidence": "high"},
+    {"text": "熟悉常用 Web 框架", "kind": "skill", "must_have": false, "confidence": "medium"},
+    {"text": "了解缓存与消息队列", "kind": "skill", "must_have": false, "confidence": "medium"},
+    {"text": "了解 Kafka 者优先", "kind": "skill", "must_have": false, "confidence": "medium"},
+    {"text": "2027 届应届毕业生优先", "kind": "other", "must_have": false, "confidence": "high"}
+  ],
+  "tech_stack": ["Python", "SQL", "MySQL", "Redis", "Kafka"],
+  "keywords": ["内容平台", "后端服务", "推荐", "搜索", "自动化测试", "2027 届", "校招"],
+  "education_degree": "本科",
+  "experience_years_min": 0,
+  "experience_years_max": null,
+  "produced_by": "agent",
+  "produced_at": "2026-08-11T16:00:00+08:00"
+}

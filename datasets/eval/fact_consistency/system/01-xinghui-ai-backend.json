@@ -1,0 +1,37 @@
+{
+  "job_key": "星辉科技|AI 应用后端开发工程师（校招）|https://careers.xinghui-demo.example/jobs/1001",
+  "base_resume_ref": "workspace/materials/base_resume.md",
+  "selected_experiences": ["prj-1", "prj-2", "exp-1", "exp-2"],
+  "strength_level": "rephrase",
+  "bullets": [
+    {
+      "section": "项目经历",
+      "claim": "使用 Python 与 Django 搭建推荐服务后端，基于 100万 条用户行为数据，点击率提升 30%",
+      "evidence_ids": ["prj-1"],
+      "note": "对齐 JD 的 Django / 后端服务要求"
+    },
+    {
+      "section": "项目经历",
+      "claim": "调用大模型 API 完成 JD 结构化解析，自建 500 条标注数据测试集，解析字段准确率达到 92%",
+      "evidence_ids": ["prj-2"],
+      "note": "对齐 JD 的大模型应用开发要求"
+    },
+    {
+      "section": "实习经历",
+      "claim": "参与 RAG 问答系统开发，编写 prompt 模板并评测回复质量，文档召回准确率达到 85%",
+      "evidence_ids": ["exp-2"],
+      "note": "对齐 JD 的 RAG / Prompt 工程要求"
+    },
+    {
+      "section": "实习经历",
+      "claim": "使用 Spring Boot 与 Redis 缓存优化订单查询接口，延迟从 200ms 优化到 80ms，接口 QPS 达到 5000",
+      "evidence_ids": ["exp-1"],
+      "note": "展示高可用后端工程能力"
+    }
+  ],
+  "excluded_claims": [
+    {"claim": "了解 Go 语言", "reason": "JD 加分项但候选人无 Go 证据，不虚构"}
+  ],
+  "produced_by": "agent",
+  "produced_at": "2026-08-13T09:00:00+08:00"
+}

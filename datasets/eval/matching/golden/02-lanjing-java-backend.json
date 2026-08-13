@@ -1,0 +1,99 @@
+{
+  "job_key": "蓝鲸网络|Java 后端开发工程师（校招）|https://careers.lanjing-demo.example/jobs/2007",
+  "verdicts": [
+    {
+      "requirement": "本科及以上学历",
+      "kind": "education",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "星海大学 · 计算机科学与技术 · 本科（2027 届）"
+      ],
+      "rationale": "学历符合硬性要求"
+    },
+    {
+      "requirement": "硕士优先",
+      "kind": "education",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "本科学历，不满足硕士优先项（非硬性要求）"
+    },
+    {
+      "requirement": "扎实的 Java 基础",
+      "kind": "skill",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-1"
+      ],
+      "rationale": "云帆智能实习使用 Java / Spring Boot 完成订单服务开发"
+    },
+    {
+      "requirement": "熟悉 Spring Boot 微服务开发",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-1"
+      ],
+      "rationale": "实习使用 Spring Boot 开发订单查询接口并完成性能优化"
+    },
+    {
+      "requirement": "熟悉 MySQL、Redis",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "met",
+      "candidate_evidence": [
+        "exp-1",
+        "prj-1"
+      ],
+      "rationale": "实习使用 Redis 缓存，技能列表含 MySQL"
+    },
+    {
+      "requirement": "了解分布式事务",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "partial",
+      "candidate_evidence": [
+        "课程学习（无工程实践证据）"
+      ],
+      "rationale": "课程学习过相关概念，暂无工程实践证据"
+    },
+    {
+      "requirement": "了解 Kafka 等消息队列",
+      "kind": "skill",
+      "must_have": false,
+      "verdict": "gap",
+      "candidate_evidence": [],
+      "rationale": "无 Kafka / 消息队列使用证据，不得虚构"
+    },
+    {
+      "requirement": "2027 届应届毕业生",
+      "kind": "other",
+      "must_have": true,
+      "verdict": "met",
+      "candidate_evidence": [
+        "2027 年 6 月毕业，可参加 2027 届校招"
+      ],
+      "rationale": "符合校招对象要求"
+    }
+  ],
+  "score": 66.0,
+  "tier": "Moderate",
+  "gaps": [
+    {
+      "requirement": "硕士优先",
+      "kind": "education",
+      "must_have": false
+    },
+    {
+      "requirement": "了解 Kafka 等消息队列",
+      "kind": "skill",
+      "must_have": false
+    }
+  ],
+  "notes": "Java 核心栈达标，硕士优先与 Kafka 缺失为非硬性差距。建议投递：Moderate 档，生成 Resume Positioning（emphasize）。",
+  "produced_by": "agent",
+  "produced_at": "2026-08-12T10:10:00+08:00"
+}

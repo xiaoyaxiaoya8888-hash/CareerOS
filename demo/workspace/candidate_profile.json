@@ -1,0 +1,103 @@
+{
+  "candidate": {
+    "legal_name": "周岚",
+    "preferred_name": "周岚",
+    "email": "lan.zhou@example.com",
+    "phone": "138-0000-0000",
+    "current_location": "北京",
+    "linkedin_url": "",
+    "portfolio_url": "https://zhou-lan-demo.example",
+    "github_url": "https://github.com/zhou-lan-demo"
+  },
+  "current_status": {
+    "current_role_or_framing": "2027 届应届毕业生",
+    "employment_status_answer": "2027 年 6 月毕业，可参加 2027 届校招",
+    "available_start_date": "2027-07",
+    "notice_period": "无"
+  },
+  "work_authorization": {
+    "country": "中国",
+    "current_authorization": "中国籍，无需签证",
+    "requires_sponsorship_now": false,
+    "requires_sponsorship_in_future": false,
+    "answer_exactly_as": "无签证或工作许可限制",
+    "notes_for_unclear_forms": "Ask the user before answering if the form wording differs from this profile."
+  },
+  "education": [
+    {
+      "school": "星海大学",
+      "degree": "本科",
+      "major": "计算机科学与技术",
+      "period": "2023-09 ~ 2027-06",
+      "gpa": "3.6/4.0"
+    }
+  ],
+  "experience": [
+    {
+      "company": "云帆智能",
+      "title": "后端开发实习生",
+      "period": "2025-06 ~ 2025-09"
+    },
+    {
+      "company": "极点网络",
+      "title": "AI 应用实习生",
+      "period": "2026-03 ~ 2026-06"
+    }
+  ],
+  "skills": [
+    "Python", "Java", "SQL", "Spring Boot", "Django", "Redis", "MySQL",
+    "Docker", "Linux", "Git", "向量数据库", "RAG", "大模型应用开发", "C"
+  ],
+  "targets": {
+    "primary_role_families": ["AI/大模型应用开发", "后端开发"],
+    "secondary_role_families": ["数据开发"],
+    "roles_to_avoid": ["嵌入式开发", "硬件"],
+    "target_industries": ["互联网"],
+    "industries_to_avoid": ["制造业", "外包"],
+    "target_company_stage": ["大厂", "中大型互联网公司"],
+    "target_locations": ["北京", "上海", "深圳"],
+    "remote_hybrid_onsite_preference": "onsite",
+    "relocation_policy": "接受北京/上海/深圳"
+  },
+  "compensation": {
+    "base_salary_range": "15K+",
+    "total_compensation_range": "",
+    "answer_strategy": "Defer when allowed; otherwise use the range above.",
+    "notes": ""
+  },
+  "resume_files": [
+    {
+      "role_family": "AI/大模型应用开发",
+      "file_path": "workspace/materials/resume_ai.md",
+      "version": "v1",
+      "use_when": "AI/大模型/LLM 方向岗位"
+    },
+    {
+      "role_family": "后端开发",
+      "file_path": "workspace/materials/resume_backend.md",
+      "version": "v1",
+      "use_when": "后端/服务端开发岗位"
+    }
+  ],
+  "voluntary_self_identification": {
+    "strategy": "prefer_not_to_say",
+    "fill_automatically": false,
+    "gender": "",
+    "race_ethnicity": "",
+    "veteran_status": "",
+    "disability_status": "",
+    "notes": "Default to Prefer not to say / decline / leave blank when available unless the user explicitly wants exact answers stored in their private profile."
+  },
+  "never_guess": [
+    "legal name",
+    "work authorization",
+    "sponsorship",
+    "employment status",
+    "salary expectations",
+    "relocation",
+    "degree dates",
+    "employment dates",
+    "voluntary self-identification",
+    "background check or non-compete questions"
+  ]
+}

@@ -1,0 +1,2 @@
+"date","rule_category","rule","reason","source_blocker_or_lesson","status"
+"2026-08-13","安全边界","遇到登录/2FA/验证码立即停手，交给用户，绝不绕过","蓝鲸网络填表触发 2FA","blocker_queue","生效"

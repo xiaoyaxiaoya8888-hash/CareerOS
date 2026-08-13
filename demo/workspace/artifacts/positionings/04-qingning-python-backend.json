@@ -1,0 +1,31 @@
+{
+  "job_key": "青柠科技|Python 后端开发工程师（校招）|https://jobs.qingning-demo.example/python/12",
+  "base_resume_ref": "workspace/materials/base_resume.md",
+  "selected_experiences": ["prj-1", "exp-1"],
+  "strength_level": "emphasize",
+  "bullets": [
+    {
+      "section": "项目经历",
+      "claim": "使用 Python 与 Django 搭建推荐服务后端，基于 100万 条用户行为数据，点击率提升 30%",
+      "evidence_ids": ["prj-1"],
+      "note": "对齐 JD 的 Python 后端与推荐服务职责"
+    },
+    {
+      "section": "实习经历",
+      "claim": "使用 Spring Boot 与 Redis 缓存优化订单查询接口，延迟从 200ms 优化到 80ms，接口 QPS 达到 5000",
+      "evidence_ids": ["exp-1"],
+      "note": "展示后端工程与性能调优能力"
+    },
+    {
+      "section": "项目经历",
+      "claim": "使用 Python 与 Redis 实现推荐接口，项目获得校创新大赛一等奖",
+      "evidence_ids": ["prj-1"],
+      "note": "补充 Python 服务端实践证据"
+    }
+  ],
+  "excluded_claims": [
+    {"claim": "熟悉 Kafka", "reason": "JD 加分项但候选人无 Kafka 证据，不虚构"}
+  ],
+  "produced_by": "agent",
+  "produced_at": "2026-08-13T09:30:00+08:00"
+}

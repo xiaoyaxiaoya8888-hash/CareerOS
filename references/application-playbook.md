@@ -139,7 +139,7 @@ Watch for:
 - Wrong resume variant attached.
 - Browser permission failure.
 
-If upload cannot be verified, mark `Needs user` or `Blocked`; do not submit without a resume unless the user explicitly allows it.
+If upload cannot be verified, mark `NeedsUser` or `Blocked`; do not submit without a resume unless the user explicitly allows it.
 
 ### 10. Goal Mode Expectations
 

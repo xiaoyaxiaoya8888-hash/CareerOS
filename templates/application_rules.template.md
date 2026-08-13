@@ -91,13 +91,30 @@ Low-friction applications for Volume mode / first tests:
 
 This is a prioritization rule, not a permanent ban. Precision roles may justify long forms or Workday/Oracle after user confirmation.
 
+## Pipeline Stage Machine（队列状态）
+
+岗位在 `job_pool.status` 中沿严格状态机推进（`careeros queue`，非法迁移会被引擎拒绝并写入事件日志）：
+
+```
+Pending -> Review -> Approved -> Filling -> AwaitingSubmit -> Submitted
+                                                        └-> Offer | Rejected
+Skipped / Blocked / NeedsUser 是提交前的合法出口，可重新进入。
+```
+
+- `Pending`：已发现，待 JD 解析与匹配评分。
+- `Review`：Match Report + Positioning 就绪，等待用户批量审核 —— **只有用户能 Approved / Skipped**（`careeros queue decide`，actor=user）。
+- `Approved`：用户同意投递，等待填写。
+- `Filling`：表单填写中；遇到 CAPTCHA/Cloudflare/登录/2FA 立即转 `Blocked` 停手。
+- `AwaitingSubmit`：表单已填完，停在确认关口，**等待用户明确确认**。
+- `Submitted`：只有 `AwaitingSubmit -> Submitted` 且 actor=user、decision=confirmed 才合法 —— 引擎层面无法自动提交。
+- `NeedsUser`：缺少用户持有的高影响事实（薪资/授权/落户等 `never_guess` 项）。
+- `Skipped`：不投，必须带原因。
+
+批量审核不是无脑海投：`careeros queue review` 按 Match Score 从高到低列出 Review 阶段岗位，用户逐个 approve/reject（带理由），拒绝的原因写进 `skip_reason`。
+
 ## Status Classification
 
-- `Pending`: worth later review or application, with no known high-impact blocker.
-- `Needs user`: missing user-owned fact or action blocks the decision, such as sponsorship, work authorization, compensation, relocation, login, CAPTCHA, upload, or sensitive answer.
-- `Skipped`: does not match rules or is not worth applying.
-- `Blocked`: attempted workflow could not safely proceed.
-- `Submitted`: explicit confirmation evidence was observed.
+（沿用上述 Pipeline Stage Machine；`job_pool.status` 只能取引擎认可的阶段值。）
 
 ## Freshness Policy
 

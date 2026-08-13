@@ -48,6 +48,25 @@
       "use_when": ""
     }
   ],
+  "education": [
+    {
+      "school": "",
+      "degree": "",
+      "major": "",
+      "period": "",
+      "gpa": ""
+    }
+  ],
+  "experience": [
+    {
+      "company": "",
+      "title": "",
+      "period": ""
+    }
+  ],
+  "skills": [
+    ""
+  ],
   "voluntary_self_identification": {
     "strategy": "prefer_not_to_say",
     "fill_automatically": false,

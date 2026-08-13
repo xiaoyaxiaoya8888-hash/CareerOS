@@ -1,127 +1,287 @@
 ---
-name: jobhuntbot
-description: "A reusable job application workflow for Codex and other AI agents. Use when a user wants to set up or run an AI-assisted job search system: collecting a candidate profile, creating an application dashboard, defining screening and resume-routing rules, finding and ranking job leads, applying to jobs within explicit safety boundaries, recording outcomes, triaging blockers, or iterating a job application workflow."
+name: careeros
+description: "CareerOS: an AI-powered career agent that runs the full job-search loop — natural-language Job Goal to structured Job Profile, JD analysis, explainable job matching, fact-locked resume positioning, human-reviewed batch application queue, browser form filling, and career memory — with deterministic engine checks and a Confirmation Gate so nothing is ever auto-submitted. Use when a user wants to set up or run an AI-assisted job search system."
 ---
 
-# JobHuntBot
+# CareerOS — AI-Powered Career Agent
 
-JobHuntBot is a job application operating workflow for AI agents. It helps users turn job searching into a repeatable system: profile, dashboard, screening rules, resume strategy, application execution, blocker triage, and follow-up.
+CareerOS turns job searching into a repeatable, auditable system: the agent
+produces artifacts (JD analyses, match reports, resume positionings), the
+deterministic Python engine validates and scores them, the human approves and
+confirms, and everything is recorded in an append-only Career Memory event log.
 
-## Core Contract 
+The engine is the source of truth for structure, scores, transitions, and the
+Fact Lock — the agent cannot hand-edit a number or skip a gate. See
+`CONTEXT.md` for the domain vocabulary and `docs/adr/` for the design decisions.
 
-Optimize for truthful, traceable, interview-generating applications, not blind volume.
+The agent can be any coding agent following this file, or the built-in LLM
+steps `python -m careeros agent profile|jd|match|position` (any
+OpenAI-compatible endpoint, env-configured — see `docs/agent-llm.md`). Both
+produce the same artifacts and the engine validates them identically.
 
-Treat setup as an agent-led onboarding flow, not a user homework packet. Ask only for the minimum information needed to start safely, create drafts/templates for the user, then iterate after the first trial run.
+## Core Contract
+
+Optimize for truthful, traceable, interview-generating applications, not blind
+volume. **批量审核不是无脑海投**: every lead is judged against a structured
+Job Profile, scored with a defended Match Score, and approved by the user one
+by one. **严禁虚构**: no invented degrees, employers, dates, skills, metrics,
+or authorization. **最终提交必须经过用户明确确认**: the engine enforces it.
 
 Before searching or applying, make sure the user has:
 
-1. A candidate profile.
-2. A dashboard or workbook for tracking outcomes.
-3. Application screening rules.
-4. A resume strategy.
-5. Clear safety boundaries for browser automation and form answers.
+1. A candidate profile + evidence bank.
+2. A structured Job Profile (confirmed by the user).
+3. A dashboard (CSV read model) + a workspace for artifacts and career memory.
+4. Application screening rules.
+5. A resume strategy (variants + positioning rules).
+6. Clear safety boundaries for browser automation and form answers.
 
-If any source is missing, initialize it first. Do not guess identity, legal, work authorization, compensation, current employment, sponsorship, relocation, or other high-impact facts.
+If any source is missing, initialize it first. Do not guess identity, legal,
+work authorization, compensation, current employment, sponsorship, relocation,
+or other high-impact facts.
 
-## Workflow
+## The Loop
+
+```
+Job Goal (NL) → Job Profile → 岗位发现 → JD 解析 → 匹配评分 → Resume
+Positioning → 人工审核 → Filling → 确认关口 → Submitted → 跟进/复盘
+```
+
+Every step below names the engine command that enforces it. All writes go
+through the engine so the event log stays the write model and the CSVs stay
+the read model (docs/adr/0002).
 
 ### 1. Initialize the System
 
-Read `references/setup-workflow.md` when:
+Read `references/setup-workflow.md` when the user is installing CareerOS for
+the first time, asks to create a profile/dashboard/rules/templates, or has not
+provided enough information for safe applications.
 
-- The user is installing JobHuntBot for the first time.
-- The user asks to create a profile, dashboard, rules, templates, or GitHub-ready setup.
-- The user has not provided enough information for safe applications.
+Create user-owned files from `templates/`:
 
-Use the templates in `templates/` to create user-owned files:
-
-- `candidate_profile.template.json`
-- `application_rules.template.md`
-- `resume_routing.template.md`
-- `answer_bank.template.md`
-- `experience_bank.template.md`
+- `candidate_profile.template.json` + `evidence_bank.template.json`
+- `job_profile.template.json`, `jd_analysis.template.json`,
+  `match_report.template.json`, `positioning.template.json`
+- `application_rules.template.md`, `resume_routing.template.md`,
+  `answer_bank.template.md`, `experience_bank.template.md`
 - `dashboard-template/*.csv`
 
-### 2. Confirm the Company and Research the Opening
+### 2. Job Goal → Job Profile
 
-When the user names a specific company (or you're evaluating one you found), work it one company at a time:
+The user states a natural-language goal ("AI / 大模型 / 后端方向，优先大厂，
+北京/上海/深圳，15K+，2027 届校招"). Turn it into a structured Job Profile:
 
-- Check whether the company already has a row in `job_pool`. If not, add one (role family, target city, etc.) before doing anything else — every company you touch should be traceable in the dashboard.
-- Confirm whether the target class/届 recruiting cycle is actually open, not just "the company has a careers page." Search the company's own official site/campus portal first for the specific application entry point (not just the homepage). Cross-check with a general web search to corroborate posting dates and see if the role is still live.
-- Watch for the "internship confirmed, full-time not confirmed" trap and the "届/year label doesn't match the actual eligibility window" trap — both have burned real trials. Don't mark a role as confirmed-open on a hedge-word search summary; write down the actual eligibility text.
-- Write findings back into `job_pool` immediately (job_url, next_action, notes, and a status update if warranted) — don't hold research in your head until the end of the session.
-- If you add a structured status column to `job_pool` for tracking a specific recurring question (e.g. whether a hiring cycle is confirmed open), set it explicitly every time you finish checking a row rather than leaving the dashboard to infer it from free-text `notes` — notes-based regex guessing quietly rots into false positives once notes get detailed. A stale structured column means the dashboard won't reflect what you just learned, even after a refresh.
+```bash
+python -m careeros profile scaffold --goal "<user goal>" \
+  --out workspace/job_profiles/main.json
+```
 
-### 3. Screen Before Applying
+With an API key configured, `python -m careeros agent profile --goal "<user
+goal>" --out workspace/job_profiles/main.json` drafts the fields via the LLM
+(docs/agent-llm.md) — the draft is still engine-validated and still needs
+the user's confirmation.
 
-Prioritize jobs by freshness, fit, feasibility, and conversion likelihood. Default to fresh jobs from the last 24 hours, then 48 hours if needed.
+Fill in the draft, run `profile validate` and `profile audit`, then **ask the
+user to confirm** before anything else. Record `goal_set` and
+`profile_confirmed` events. Keep the goal text verbatim in `goal_text`.
 
-Skip or defer roles that violate the user's rules, are clearly overleveled, are closed or duplicate, require unsupported work authorization, need missing materials, or involve long account-heavy flows with weak fit.
+### 3. Discover Leads
 
-### 4. Shortlist Specific Positions and Let the User Choose
+Work one company at a time. When a company or posting matches the Job Profile,
+add it to the queue immediately — every lead must be traceable:
 
-Once a company's opening is confirmed, don't jump straight to filling out a form. Find the *specific* postings that match the user's target role families (search the portal by keyword — job categories on a careers site often don't literally say "supply chain" even when a matching role exists) and present a short list: title, one-line fit summary, level/eligibility, location, and whether it's full-time campus recruiting (not an internship or a stale prior-cycle posting).
+```bash
+python -m careeros queue add-lead --company "..." --title "..." --url "..." \
+  --role-family "..." --location "..." --source "..." --actor agent \
+  --data-dir dashboard --workspace workspace
+```
 
-If a company limits applicants to one or two total submissions in the cycle, say so before the user picks — it changes the decision. Let the user pick which posting to pursue; only proceed on your own initiative if the user has already named the exact posting.
+- Check whether the target recruiting cycle is actually open, not just "the
+  company has a careers page." Watch for the "internship confirmed, full-time
+  not confirmed" trap and the "届 label doesn't match the eligibility window"
+  trap. Write the actual eligibility text into the row.
+- Skip or defer roles that violate the user's rules, are clearly overleveled,
+  closed, duplicates, require unsupported work authorization, or involve long
+  account-heavy flows with weak fit. A skip is a decision with a reason.
+- Present a short list (title, one-line fit summary, level/eligibility,
+  location) and let the user pick when a company limits submissions per cycle.
+- Save the JD text into `workspace/jds/` for the record.
 
-### 5. Match Experience to the Role
+### 4. JD Analysis
 
-Before touching the application, decide which of the candidate's experiences to actually feature for this specific posting — this is a separate decision from which resume file to use.
+For each shortlisted lead, produce a structured JD Analysis from
+`templates/jd_analysis.template.json` (responsibilities, requirements with
+kind/must_have, tech stack, keywords, education/experience fields) and check it:
 
-- Check `experience_bank.md` (created from `templates/experience_bank.template.md` during setup) for the target role family's candidate pool — it deliberately keeps a wide, overlapping pool per role family (aim for 3-5 internships + 3+ projects rated `强`/`中`, fewer only where the candidate's real background is genuinely thin in that direction) rather than one narrow "owned" set, since closely related role families usually share supporting evidence.
-- Read this posting's actual JD and pick 2-4 experiences from that candidate pool that best fit it — favor `强` matches, but a `中` match that happens to hit something the JD specifically calls out can outrank a `强` match that doesn't. If the JD emphasizes something the whole pool underrepresents, pull in a different experience from the full inventory instead of forcing a weak fit.
-- **Before using them, tell the user which experiences (internships and projects) were selected for this application and why.** Keep it short (a list of names + one-line reasoning), but always surface it as a checkpoint — don't silently pick and move on.
-- Use the selected 2-4 experiences — not the full inventory — when answering resume-adjacent free-text fields: "relevant experience/project" custom questions, self-evaluation/cover-letter fields (synthesize personality + the selected experiences + this specific company/role fit; don't dump a generic bio), and Precision-mode resume bullet emphasis.
-- After submitting, note which experiences were actually used in `application_log`'s notes — this lets a later application to a similar role or company reuse the same reasoning instead of re-deriving it.
-- Same truthfulness rule as everywhere else: reorder, select, and emphasize freely; never invent, exaggerate, or stretch an experience to make it look like a better fit than it is. If nothing in the bank fits well, say so and use the closest honest match.
+```bash
+python -m careeros jd validate --file workspace/artifacts/jd_analyses/<job>.json
+```
 
-### 6. Route the Resume Strategy
+Use `python -m careeros jd keywords --text workspace/jds/<job>.md` as the
+no-LLM keyword baseline to stay honest. Record a `jd_analyzed` event.
 
-Use the user's chosen strategy:
+### 5. Match Report (explainable score)
 
-- Precision mode: screen for high-fit jobs first, then tailor resume/materials before applying.
-- Volume mode: use prebuilt resume variants by role family and move quickly.
+Judge every requirement against the Candidate Profile + Evidence Bank: each
+gets a Verdict (`met` / `partial` / `gap`) with candidate evidence and a
+written rationale. Then let the engine stamp the score — never write it by
+hand:
 
-Default to Volume mode unless the user explicitly asks for Precision. Individual high-fit roles can be promoted from Volume to Precision.
+```bash
+python -m careeros match compute --report workspace/artifacts/match_reports/<job>.json
+```
 
-Never fabricate experience, credentials, degrees, employers, dates, work authorization, or portfolio artifacts.
+The formula is public (`score = 100·Σ(weight·points)/Σ(weight)`, docs/adr +
+`careeros/matching.py`); a must-have gap caps the score below 40 and forces
+tier No-fit. Record the result on the lead:
 
-### 7. Fill Out the Application
+```bash
+python -m careeros queue set-match --company "..." --title "..." --url "..." \
+  --score <from match compute> --tier Strong --move-to-review \
+  --report-ref workspace/artifacts/match_reports/<job>.json \
+  --jd-ref workspace/artifacts/jd_analyses/<job>.json --actor agent
+```
 
-Read `references/application-playbook.md` before operating browser-based applications, LinkedIn Easy Apply, Simplify, Greenhouse, Lever, Ashby, Workday, or other ATS flows.
+### 6. Resume Positioning (Fact Lock)
 
-Prefer uploading the resume first and letting the ATS auto-parse it — it's less error-prone than hand-typing education/experience. Fill whatever you confidently can from `candidate_profile.json`, `resume_routing.md`, `experience_bank.md` (for relevant-experience/self-evaluation fields, using the combo picked in step 5), and `answer_bank.md`. Stop and ask the user (don't guess) for anything on the `never_guess` list, anything requiring a subjective call, or anything the form surfaces that isn't backed by the résumé or profile (auto-filled bio text from a saved account, for instance) — verify it's true before letting it ride into a real submission.
+For leads the user is likely to approve, write a Resume Positioning
+(`templates/positioning.template.json`): select 2-4 experiences, pick a
+strength level (`reorder` < `emphasize` < `rephrase`), and rewrite bullets —
+**each bullet must carry Evidence Links and stay inside the Evidence Bank
+facts**. Run the deterministic half of the Fact Lock and fix every violation:
 
-Stop or hand off for CAPTCHA, Cloudflare, anti-bot checks, login or 2FA, unclear legal/identity questions, missing files, payment prompts, permission prompts, or anything that would require bypassing a site control.
+```bash
+python -m careeros positioning check \
+  --file workspace/artifacts/positionings/<job>.json \
+  --bank workspace/evidence_bank.json \
+  --profile workspace/candidate_profile.json \
+  --base-resume workspace/materials/base_resume.md
+```
 
-### 8. Preview, User Confirms, Submit
+What heuristics can't judge (semantic drift) is measured by the
+`fact_consistency` eval suite. Apply the passing positioning to a resume
+variant (new file, never overwrite the base resume) and record its path +
+version in the lead's `resume_variant`.
 
-Before the final submit click, show the user a summary (company, role, resume version, the internship/project experiences selected in step 5, key answers, compensation figures). **Do not click final submit until the user explicitly says to** — a preview screen is not consent. After submitting, look for real confirmation evidence (success text, a thank-you/confirmation URL, a candidate ID) before recording anything as `Submitted`.
+### 7. Human Review (batch, not blind)
 
-### 9. Sync Everything — Dashboard and Profile
+The queue is a strict stage machine (`careeros/queue.py`); illegal transitions
+are rejected. Show the user the Review batch sorted by score:
 
-Every job lead or attempt must end in one of these states:
+```bash
+python -m careeros queue review --data-dir dashboard
+```
 
-- `Submitted`: explicit confirmation was seen.
-- `Skipped`: not worth applying, with reason.
-- `Blocked`: automation could not proceed, with blocker and next step.
-- `Needs user`: user must provide a missing high-impact fact, complete CAPTCHA/login/upload, answer a sensitive question, or make a required judgment before the agent can decide.
-- `Pending`: selected for later action because it appears worth reviewing or applying after known prerequisites are satisfied.
+Only the user may decide (the engine refuses actor=agent):
 
-Count only confirmed submissions. Saved jobs, trackers, autofill badges, or "quick apply" labels do not count.
+```bash
+python -m careeros queue decide --company "..." --title "..." --url "..." \
+  --decision approve|reject --note "<reason for reject>" --actor user
+```
 
-For a first trial or demo run, default to lead finding only: find, screen, classify, and update the dashboard without opening real application flows or submitting anything. In lead-finding-only runs, update `job_pool`, `daily_dashboard`, `blocker_queue`, and `automation_rules` as needed; leave `application_log` empty because no application attempt occurred.
+Approve = user agrees to apply; reject = Skipped with a reason. No mass-apply:
+every row is an explicit decision.
 
-For a real submission, update the same dashboard files (`job_pool` status, `application_log` with the resume version/evidence/answers used, `follow_up` if a next step is already known, `daily_dashboard` summary) *and* the candidate's own profile: if filling the form surfaced a fact that isn't already in `candidate_profile.json` (a new internship detail, an updated exam/grade result, a preference the user stated on the spot, anything), write it back into the profile before moving on — don't let it live only in the one application you just filed. Same discipline as everywhere else in this skill: record what you've confirmed, don't invent what you haven't.
+### 8. Fill the Application
 
-When recording a submission in `application_log`, also capture the full job description text (responsibilities and requirements) from the official posting into the `job_description` field, copied verbatim from the source — not summarized or paraphrased. This is what makes later interview prep possible without having to re-find a posting that may since have been taken down.
+Read `references/application-playbook.md` before operating browser-based
+applications, LinkedIn Easy Apply, Greenhouse, Lever, Ashby, Workday, or other
+ATS flows.
 
-### 10. Learn From Blockers
+```bash
+python -m careeros queue transition --from-stage Approved --to-stage Filling \
+  --company "..." --title "..." --url "..." --actor agent
+```
 
-After each run, summarize blockers and convert repeated issues into rules. JobHuntBot should improve through use: address matching, dropdown handling, resume upload checks, account/session checks, and ATS-specific lessons belong in the dashboard and rules.
+Prefer uploading the resume first and letting the ATS auto-parse. Fill what
+you confidently can from `candidate_profile.json`, `answer_bank.md`, and the
+approved Positioning. Stop and ask the user (don't guess) for anything on the
+`never_guess` list. **Stop or hand off for CAPTCHA, Cloudflare, anti-bot,
+login or 2FA** — record the blocker and move the lead to Blocked:
+
+```bash
+python -m careeros queue transition --from-stage Filling --to-stage Blocked \
+  --note "<what happened / why blocked / what the user must do>" --actor agent
+```
+
+### 9. AwaitingSubmit — the Confirmation Gate
+
+When the form is filled, move to AwaitingSubmit and **stop**:
+
+```bash
+python -m careeros queue transition --from-stage Filling --to-stage AwaitingSubmit --actor agent
+```
+
+Show the user a summary (company, role, resume version, selected experiences,
+key answers, compensation figures). A preview screen is not consent. Only the
+user's explicit confirmation submits — the engine enforces both the actor and
+the decision:
+
+```bash
+python -m careeros queue transition --from-stage AwaitingSubmit --to-stage Submitted \
+  --decision confirmed --actor user --note "<confirmation evidence>"
+```
+
+After submitting, look for real confirmation evidence (success text,
+confirmation URL, candidate ID) and record it in `application_log` before
+counting anything as Submitted. Write any new fact the form surfaced back into
+`candidate_profile.json`.
+
+### 10. Follow-up & Career Memory
+
+Record follow-ups (`follow_up.csv`), interview stages (`current_stage`), and
+keep the CSVs consistent with the event log:
+
+```bash
+python -m careeros queue sync --data-dir dashboard --workspace workspace
+python -m careeros memory events --workspace workspace
+python -m careeros memory funnel --data-dir dashboard --workspace workspace
+python -m careeros memory gaps --data-dir dashboard --workspace workspace
+python -m careeros memory strategy --data-dir dashboard --workspace workspace
+```
+
+The strategy report is fully rule-based (no generated opinions, no invented
+numbers): AwaitingSubmit backlog, review rates, interview conversion, top
+recurring gaps.
+
+### 11. Evaluate the Agent
+
+Run the golden-set evaluation against the artifacts produced in this run
+(golden sets ship under `datasets/eval/` and are rebuilt deterministically):
+
+```bash
+python datasets/eval/build_datasets.py
+python -m careeros eval all --datasets datasets
+```
+
+Suites: `jd_parse` (field P/R/F1), `matching` (verdict/tier accuracy, score
+MAE), `fact_consistency` (Fact Lock violation detection P/R/F1),
+`form_filling` (field accuracy). Results are reproducible, not benchmark
+claims (docs/adr/0006).
+
+### 12. Learn From Blockers
+
+After each run, summarize blockers and convert repeated issues into
+`automation_rules.csv`. CareerOS should improve through use: dropdown
+handling, resume upload checks, account/session checks, and ATS-specific
+lessons belong in the dashboard and rules.
 
 ## Safety
 
-Read `references/safety-and-boundaries.md` when the user asks about automation limits, CAPTCHA, email verification, account login, privacy, public sharing, or what should not be included in a repo.
+Read `references/safety-and-boundaries.md` when the user asks about automation
+limits, CAPTCHA, email verification, account login, privacy, public sharing,
+or what should not be included in a repo.
 
-Do not publish or copy private resumes, phone numbers, emails, addresses, immigration documents, application history, browser sessions, cookies, OTPs, or user-specific secrets into a public JobHuntBot package.
+Hard boundaries, enforced by design:
+
+- **禁止伪造求职信息** — the Fact Lock (docs/adr/0004) and the eval suites
+  exist to catch fabrication; never write a claim without Evidence Links.
+- **禁止绕过 CAPTCHA、Cloudflare、登录验证或 2FA** — stop, record a Blocker,
+  hand off to the user. There is no "unlock" path.
+- **禁止未经用户确认提交申请** — `AwaitingSubmit -> Submitted` is the
+  Confirmation Gate (docs/adr/0005): actor=user, decision=confirmed, enforced
+  by the engine, auditable in the event log.
+
+Do not publish or copy private resumes, phone numbers, emails, addresses,
+immigration documents, application history, browser sessions, cookies, OTPs,
+or user-specific secrets into a public repository.

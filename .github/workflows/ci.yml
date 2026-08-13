@@ -1,0 +1,38 @@
+# CI keeps the engine green and the evaluation numbers reproducible.
+# Every suite here runs on the synthetic golden sets (docs/adr/0006):
+# no network, no real data, no secrets.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the engine (zero runtime dependencies)
+        run: python -m pip install -e .
+
+      - name: Unit tests
+        run: python -m pytest
+
+      - name: Rebuild eval datasets deterministically
+        run: python datasets/eval/build_datasets.py
+
+      - name: Run all four evaluation suites
+        run: python -m careeros eval all
+
+      - name: Rebuild the synthetic demo and validate it end to end
+        run: |
+          python demo/build_demo.py
+          python -m careeros demo
+
+      - name: Dashboard server syntax check (Node.js)
+        run: node --check dashboard/server.js

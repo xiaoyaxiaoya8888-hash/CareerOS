@@ -1,0 +1,29 @@
+{
+  "job_key": "蓝鲸网络|Java 后端开发工程师（校招）|https://careers.lanjing-demo.example/jobs/2007",
+  "role_title": "Java 后端开发工程师（校招）",
+  "company": "蓝鲸网络",
+  "summary": "面向 2027 届校招的 Java 后端岗位：交易系统后端开发，负责订单、库存模块，关注高并发稳定性。",
+  "responsibilities": [
+    {"text": "参与交易系统后端服务的开发与维护", "confidence": "high"},
+    {"text": "负责订单、库存模块的设计与实现", "confidence": "high"},
+    {"text": "保障系统在高并发场景下的稳定性", "confidence": "high"},
+    {"text": "参与性能调优与线上问题排查", "confidence": "medium"}
+  ],
+  "requirements": [
+    {"text": "本科及以上学历", "kind": "education", "must_have": true, "confidence": "high"},
+    {"text": "硕士优先", "kind": "education", "must_have": false, "confidence": "medium"},
+    {"text": "扎实的 Java 基础", "kind": "skill", "must_have": true, "confidence": "high"},
+    {"text": "熟悉 Spring Boot 微服务开发", "kind": "skill", "must_have": false, "confidence": "high"},
+    {"text": "熟悉 MySQL、Redis", "kind": "skill", "must_have": false, "confidence": "high"},
+    {"text": "了解分布式事务", "kind": "skill", "must_have": false, "confidence": "medium"},
+    {"text": "了解 Kafka 等消息队列", "kind": "skill", "must_have": false, "confidence": "medium"},
+    {"text": "2027 届应届毕业生", "kind": "other", "must_have": true, "confidence": "high"}
+  ],
+  "tech_stack": ["Java", "Spring Boot", "MySQL", "Redis", "Kafka"],
+  "keywords": ["交易系统", "订单", "库存", "高并发", "微服务", "性能调优", "2027 届", "校招"],
+  "education_degree": "本科",
+  "experience_years_min": 0,
+  "experience_years_max": null,
+  "produced_by": "agent",
+  "produced_at": "2026-08-11T14:40:00+08:00"
+}

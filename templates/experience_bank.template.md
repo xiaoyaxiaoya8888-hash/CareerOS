@@ -55,6 +55,10 @@ Target candidate pool per role family: **3-5 internships + 3+ projects** rated `
 5. After submitting, record which experiences were actually used in `application_log`'s notes, so a later application to a similar role or company can reuse the reasoning instead of re-deriving it.
 6. **Truthfulness rule**: only reorder, select, and emphasize — never invent, exaggerate, or stretch an experience to make it look like a better fit than it is. A blank cell in the matrix stays blank; a thin candidate pool stays thin. If nothing in the bank fits well, say so and use the closest honest match.
 
+## Evidence Bank（证据库）导入
+
+CareerOS 的 Resume Positioning 由 **Evidence Bank** 支撑（`templates/evidence_bank.template.json`）：把上方 Inventory 中可验证的条目导入为结构化证据（id/kind/title/organization/period/role/facts/artifacts/verified_by），每条 fact 都是改写素材的上限 —— Positioning 的 Claim 只能改写 facts 里的内容，并必须通过 Fact Lock 校验。证据不足的经历留在 Inventory 里即可，不要为凑数编造 facts。
+
 ## STAR Details (optional, for experiences worth expanding)
 
 For experiences with enough substance to be worth a longer write-up (used in longer self-evaluation fields, interview prep, or ready-to-paste resume bullets), expand them here in STAR format (Situation / Task / Action / Result) instead of re-deriving the narrative every time it's needed. Not every experience needs this — the one-line summary in the inventory table is enough for most fields.

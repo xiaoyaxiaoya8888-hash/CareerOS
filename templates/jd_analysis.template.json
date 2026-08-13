@@ -1,0 +1,24 @@
+{
+  "job_key": "公司|岗位名称|JD URL（job_key 格式见 CONTEXT.md；| 一律替换为 ／）",
+  "role_title": "岗位名称（与原文一致）",
+  "company": "公司名",
+  "summary": "一句话概括岗位做什么、招什么样的人",
+  "responsibilities": [
+    {"text": "职责条目（忠实原文，不添油加醋）", "confidence": "high"}
+  ],
+  "requirements": [
+    {
+      "text": "要求条目原文",
+      "kind": "skill",
+      "must_have": false,
+      "confidence": "high"
+    }
+  ],
+  "tech_stack": ["从 JD 中提取的技术栈词元，如 Python、Django、Redis"],
+  "keywords": ["JD 关键词，如 AI 应用、RAG、校招"],
+  "education_degree": "本科",
+  "experience_years_min": 0,
+  "experience_years_max": null,
+  "produced_by": "agent",
+  "produced_at": "ISO 时间戳"
+}

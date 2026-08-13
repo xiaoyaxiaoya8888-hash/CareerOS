@@ -1,0 +1,17 @@
+{
+  "job_key": "星辉科技|AI 应用后端开发工程师（校招）|https://careers.xinghui-demo.example/jobs/1001",
+  "base_resume_ref": "workspace/materials/base_resume.md",
+  "selected_experiences": ["exp-2"],
+  "strength_level": "rephrase",
+  "bullets": [
+    {
+      "section": "实习经历",
+      "claim": "参与 RAG 问答系统开发，文档召回准确率达到 85%",
+      "evidence_ids": ["exp-99"],
+      "note": "（植入错误：证据链接指向不存在的证据编号 exp-99）"
+    }
+  ],
+  "excluded_claims": [],
+  "produced_by": "agent",
+  "produced_at": "2026-08-13T10:00:00+08:00"
+}

@@ -1,0 +1,69 @@
+{
+  "job_key": "磐石制造|嵌入式软件开发工程师|https://jobs.panshi-demo.example/embedded/77",
+  "role_title": "嵌入式软件开发工程师",
+  "company": "磐石制造",
+  "summary": "车载终端嵌入式软件开发岗位：MCU 驱动开发、硬件联调与量产支持，要求 3 年以上嵌入式经验。",
+  "responsibilities": [
+    {
+      "text": "负责车载终端嵌入式软件的开发与维护",
+      "confidence": "high"
+    },
+    {
+      "text": "负责 MCU 驱动开发与调试",
+      "confidence": "high"
+    },
+    {
+      "text": "参与硬件联调与量产支持",
+      "confidence": "high"
+    }
+  ],
+  "requirements": [
+    {
+      "text": "电子、通信等相关专业",
+      "kind": "education",
+      "must_have": true,
+      "confidence": "high"
+    },
+    {
+      "text": "精通 C/C++ 编程",
+      "kind": "skill",
+      "must_have": true,
+      "confidence": "high"
+    },
+    {
+      "text": "熟悉 RTOS、单片机开发",
+      "kind": "skill",
+      "must_have": false,
+      "confidence": "high"
+    },
+    {
+      "text": "3 年以上嵌入式开发经验",
+      "kind": "experience",
+      "must_have": true,
+      "confidence": "high"
+    },
+    {
+      "text": "参与硬件联调与量产支持",
+      "kind": "other",
+      "must_have": false,
+      "confidence": "medium"
+    }
+  ],
+  "tech_stack": [
+    "C",
+    "C++",
+    "RTOS"
+  ],
+  "keywords": [
+    "嵌入式",
+    "车载终端",
+    "MCU",
+    "驱动",
+    "硬件联调"
+  ],
+  "education_degree": "本科",
+  "experience_years_min": 3,
+  "experience_years_max": null,
+  "produced_by": "agent",
+  "produced_at": "2026-08-11T15:20:00+08:00"
+}

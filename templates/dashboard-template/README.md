@@ -31,7 +31,7 @@ Fields:
 - `company`, `job_title`, `role_family`, `level`, `location`, `remote_policy`.
 - `source`, `job_url`, `posted_date`.
 - `priority`: High, Medium, Low, Stretch.
-- `status`: Submitted, Skipped, Blocked, Needs user, Pending.
+- `status`: Submitted, Skipped, Blocked, NeedsUser, Pending.
 - `resume_variant`: selected resume route.
 - `skip_reason`: why skipped.
 - `blocker`: current blocker if any.
@@ -121,7 +121,7 @@ For a first clean-room trial or demo:
 - Find 3-5 jobs.
 - Update `job_pool.csv` and `daily_dashboard.csv`.
 - Use `Pending` only for jobs worth later review or application.
-- Use `Needs user` when a missing high-impact fact blocks the decision, such as sponsorship, work authorization, compensation, relocation, or real resume file.
+- Use `NeedsUser` when a missing high-impact fact blocks the decision, such as sponsorship, work authorization, compensation, relocation, or real resume file.
 - Use `Skipped` for roles that clearly violate rules.
 - Use `Blocked` only when an attempted workflow or site interaction cannot proceed.
 - Do not write to `application_log.csv` unless the agent actually opened or attempted an application flow.

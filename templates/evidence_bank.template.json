@@ -1,0 +1,32 @@
+{
+  "evidences": [
+    {
+      "id": "exp-1",
+      "kind": "internship",
+      "title": "公司 · 岗位实习",
+      "organization": "公司名（与 candidate_profile 白名单一致）",
+      "period": "YYYY-MM ~ YYYY-MM",
+      "role": "实习岗位名",
+      "facts": [
+        "只写可验证的事实：做了什么、用了什么、可量化结果（每条事实都是 Resume Positioning 可改写素材的上限）"
+      ],
+      "artifacts": ["证明材料的 URL 或路径（实习证明/仓库/证书）"],
+      "verified_by": "证明材料类型",
+      "notes": ""
+    },
+    {
+      "id": "prj-1",
+      "kind": "project",
+      "title": "项目名",
+      "organization": "所属组织（学校/开源社区等）",
+      "period": "YYYY-MM ~ YYYY-MM",
+      "role": "承担角色",
+      "facts": [
+        "项目事实：技术栈、功能、指标、奖项"
+      ],
+      "artifacts": ["仓库或演示 URL"],
+      "verified_by": "验证方式",
+      "notes": ""
+    }
+  ]
+}

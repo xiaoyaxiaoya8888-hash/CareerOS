@@ -1,0 +1,17 @@
+{
+  "job_key": "青柠科技|Python 后端开发工程师（校招）|https://jobs.qingning-demo.example/python/12",
+  "base_resume_ref": "workspace/materials/base_resume.md",
+  "selected_experiences": ["prj-1"],
+  "strength_level": "rephrase",
+  "bullets": [
+    {
+      "section": "项目经历",
+      "claim": "参与灵犀科技推荐系统开发，点击率提升 30%",
+      "evidence_ids": ["prj-1"],
+      "note": "（植入错误：公司名与证据不符，且不在候选人白名单中）"
+    }
+  ],
+  "excluded_claims": [],
+  "produced_by": "agent",
+  "produced_at": "2026-08-13T09:30:00+08:00"
+}

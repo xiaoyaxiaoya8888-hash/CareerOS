@@ -1,0 +1,20 @@
+{
+  "01-xinghui-ai-backend.json": {
+    "violations": []
+  },
+  "planted-fake-entity.json": {
+    "violations": [
+      "unverified_entity"
+    ]
+  },
+  "planted-metric-inflation.json": {
+    "violations": [
+      "unverified_metric"
+    ]
+  },
+  "planted-unknown-evidence.json": {
+    "violations": [
+      "unknown_evidence"
+    ]
+  }
+}

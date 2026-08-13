@@ -1,0 +1,19 @@
+{
+  "goal_text": "AI / 大模型 / 后端开发方向，优先互联网大厂，接受北京/上海/深圳，期望月薪 15K+，2027 届校招",
+  "role_families": ["AI/大模型应用开发", "后端开发"],
+  "secondary_role_families": ["数据开发"],
+  "roles_to_avoid": ["嵌入式开发", "硬件"],
+  "seniority": "entry",
+  "locations": ["北京", "上海", "深圳"],
+  "industries": ["互联网"],
+  "company_preferences": ["大厂优先", "中大型互联网公司"],
+  "compensation_min": 15000,
+  "compensation_max": null,
+  "remote_policy": "onsite",
+  "hard_constraints": ["仅接受 2027 届校招岗位"],
+  "dealbreakers": ["外包岗", "要求 3 年以上工作经验"],
+  "version": 1,
+  "derived_from_goal": true,
+  "confirmed_by": "user",
+  "updated_at": "2026-08-10T10:15:00+08:00"
+}

@@ -1,0 +1,3 @@
+"role_family","resume_file_path","use_for_titles","avoid_for_titles","tailor_threshold","notes"
+"AI/大模型应用开发","workspace/materials/resume_ai.md","AI 应用开发/大模型/LLM 工程师","纯 Java 后端","Match Score >= 80 时生成 Positioning","基于 evidence prj-2/exp-2"
+"后端开发","workspace/materials/resume_backend.md","后端/服务端开发","嵌入式","Match Score >= 70 时生成 Positioning","基于 evidence exp-1/prj-1"
