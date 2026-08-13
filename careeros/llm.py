@@ -128,8 +128,13 @@ def _http_transport(payload: bytes, url: str, headers: dict,
         return e.code, e.read()
     except socket.timeout as e:
         raise socket.timeout(f"timed out after {timeout}s") from e
+    except urllib.error.URLError:
+        # Keep the URLError type so the caller can classify a wrapped
+        # timeout via .reason instead of lumping it into network errors.
+        raise
     except OSError as e:
-        raise OSError(f"network error: {e}") from e
+        # The caller prefixes the kind ("network:"); don't double the text.
+        raise OSError(str(e)) from e
 
 
 class LlmClient:
@@ -182,8 +187,16 @@ class LlmClient:
             status, raw = self.transport(body, url, headers, self.timeout)
         except socket.timeout as e:
             raise LlmError("timeout", f"request timed out: {e}") from e
-        except (OSError, urllib.error.URLError) as e:
-            raise LlmError("network", f"network error: {e}") from e
+        except urllib.error.URLError as e:
+            # urllib wraps handshake/connect timeouts in URLError, so the
+            # wrapped reason decides the kind (URLError is an OSError and
+            # must be handled before the generic branch).
+            reason = e.reason
+            if isinstance(reason, (socket.timeout, TimeoutError)):
+                raise LlmError("timeout", f"request timed out: {reason}") from e
+            raise LlmError("network", f"{e}") from e
+        except OSError as e:
+            raise LlmError("network", f"{e}") from e
         if status != 200:
             raise self._classify(status, raw)
         return self._parse_ok(raw)

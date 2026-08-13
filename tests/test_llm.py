@@ -8,6 +8,7 @@ tests/ai_api/ (gated behind CAREOS_LLM_API_KEY).
 import json
 import socket
 import threading
+import urllib.error
 
 import pytest
 
@@ -158,6 +159,28 @@ class TestErrorClassification:
             c.chat([{"role": "user", "content": "x"}])
         assert ei.value.kind == "timeout"
         assert ei.value.attempts == 2
+
+    def test_urlerror_wrapping_timeout_is_timeout_kind(self, monkeypatch):
+        # urllib wraps handshake/connect timeouts in URLError (an OSError);
+        # the wrapped reason must decide the kind (regression: real-API
+        # handshake timeout was misclassified as network).
+        monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+        wrapped = urllib.error.URLError(TimeoutError("handshake timed out"))
+        t = ScriptedTransport(wrapped, socket.timeout("again"))
+        c = make_client(t, max_retries=1)
+        with pytest.raises(LlmError) as ei:
+            c.chat([{"role": "user", "content": "x"}])
+        assert ei.value.kind == "timeout"
+        assert ei.value.attempts == 2
+
+    def test_network_message_has_no_double_prefix(self, monkeypatch):
+        monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+        t = ScriptedTransport(*[OSError("<urlopen error timed out>")] * 2)
+        c = make_client(t, max_retries=1)
+        with pytest.raises(LlmError) as ei:
+            c.chat([{"role": "user", "content": "x"}])
+        assert str(ei.value).count("network error") == 0  # kind prefix only
+        assert str(ei.value) == "network: <urlopen error timed out>"
 
     def test_429_then_success(self, monkeypatch):
         monkeypatch.setattr(llm.time, "sleep", lambda s: None)

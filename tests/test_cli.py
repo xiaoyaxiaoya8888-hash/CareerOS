@@ -48,10 +48,11 @@ def test_full_queue_flow_with_gates(tmp_path, capsys):
                     "--from-stage", "Review", "--to-stage", "Approved",
                     "--actor", "agent"], capsys)
     assert code != 0
-    # 4. user approves via review decision
+    # 4. user approves via review decision (SKILL.md contract: --actor user)
     code, _ = _run(["--data-dir", data, "--workspace", ws, "queue", "decide",
                     "--company", "星海科技", "--title", "AI 后端工程师",
-                    "--decision", "approve", "--note", "匹配度 82，同意投递"], capsys)
+                    "--decision", "approve", "--note", "匹配度 82，同意投递",
+                    "--actor", "user"], capsys)
     assert code == 0
     _, rows = csvio.read_rows(os.path.join(data, "job_pool.csv"))
     assert rows[0]["status"] == "Approved"
@@ -100,7 +101,8 @@ def test_reject_in_review_skips_with_reason(tmp_path, capsys):
           "--actor", "agent"], capsys)
     code, _ = _run(["--data-dir", data, "--workspace", ws, "queue", "decide",
                     "--company", "极点网络", "--title", "嵌入式开发",
-                    "--decision", "reject", "--note", "方向不符"], capsys)
+                    "--decision", "reject", "--note", "方向不符",
+                    "--actor", "user"], capsys)
     assert code == 0
     _, rows = csvio.read_rows(os.path.join(data, "job_pool.csv"))
     assert rows[0]["status"] == "Skipped"
@@ -166,3 +168,64 @@ def test_positioning_check_flags_hallucination(tmp_path, capsys):
                       "--bank", str(bank), "--profile", str(profile)], capsys)
     assert code == 1
     assert "unverified_metric" in out
+
+
+def test_decide_refuses_agent_actor(tmp_path, capsys):
+    """Regression: `queue decide` must never record an agent decision as the
+    user's — the engine refuses actor=agent (docs/adr/0005)."""
+    data, ws = _init_dirs(tmp_path)
+    _run(["--data-dir", data, "--workspace", ws, "queue", "add-lead",
+          "--company", "星海科技", "--title", "AI 后端工程师",
+          "--actor", "agent"], capsys)
+    _run(["--data-dir", data, "--workspace", ws, "queue", "set-match",
+          "--company", "星海科技", "--title", "AI 后端工程师",
+          "--score", "82", "--tier", "Strong", "--move-to-review",
+          "--actor", "agent"], capsys)
+    code, _ = _run(["--data-dir", data, "--workspace", ws, "queue", "decide",
+                    "--company", "星海科技", "--title", "AI 后端工程师",
+                    "--decision", "approve", "--actor", "agent"])  # no capsys
+    assert code != 0
+    err = capsys.readouterr().err  # _die prints to stderr
+    assert "only the user" in err
+    # still in Review, nothing was decided
+    _, rows = csvio.read_rows(os.path.join(data, "job_pool.csv"))
+    assert rows[0]["status"] == "Review"
+
+
+def test_positioning_accepts_documented_check_form(tmp_path, capsys):
+    """Regression: SKILL.md documents `positioning check --file ...`; the
+    CLI must accept the `check` action (and the legacy form without it)."""
+    import json
+    bank = tmp_path / "bank.json"
+    bank.write_text(json.dumps({"evidences": []}), encoding="utf-8")
+    profile = tmp_path / "profile.json"
+    profile.write_text(json.dumps({"skills": ["Python"]}, ensure_ascii=False),
+                       encoding="utf-8")
+    pos = tmp_path / "pos.json"
+    pos.write_text(json.dumps({
+        "job_key": "a|b|c", "base_resume_ref": "r.md",
+        "selected_experiences": [], "strength_level": "reorder",
+        "bullets": [],
+    }, ensure_ascii=False), encoding="utf-8")
+    code, _ = _run(["positioning", "check", "--file", str(pos),
+                    "--bank", str(bank), "--profile", str(profile)], capsys)
+    assert code == 0
+    code, _ = _run(["positioning", "--file", str(pos),
+                    "--bank", str(bank), "--profile", str(profile)], capsys)
+    assert code == 0
+
+
+def test_data_dir_workspace_after_subcommand(tmp_path, capsys):
+    """Regression: SKILL.md puts --data-dir/--workspace after the
+    subcommand (`queue add-lead ... --data-dir dashboard --workspace
+    workspace`); that placement must parse."""
+    data, ws = _init_dirs(tmp_path)
+    code, _ = _run(["queue", "add-lead", "--company", "星海科技",
+                    "--title", "AI 后端工程师", "--actor", "agent",
+                    "--data-dir", data, "--workspace", ws], capsys)
+    assert code == 0
+    _, rows = csvio.read_rows(os.path.join(data, "job_pool.csv"))
+    assert rows[0]["company"] == "星海科技"
+    code, out = _run(["memory", "events", "--data-dir", data,
+                      "--workspace", ws], capsys)
+    assert code == 0 and "lead_found" in out

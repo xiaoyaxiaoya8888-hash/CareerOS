@@ -241,9 +241,14 @@ def cmd_queue(args) -> int:
             return _die(f"job is at {row.get('status')!r}, not Review")
         if args.decision not in ("approve", "reject"):
             return _die(f"--decision must be 'approve' or 'reject', got {args.decision!r}")
+        # Only the user may decide (docs/adr/0005). Refuse up front so an
+        # agent decision can never be recorded as the user's in the event log.
+        if args.actor != "user":
+            return _die("only the user may approve or reject a lead — "
+                        "the engine refuses actor=agent")
         key = queue_mod.job_key(row["company"], row["job_title"], row["job_url"])
         approve = args.decision == "approve"
-        event = queue_mod.decision(key, approve, actor="user", ts=_now(), note=args.note or "")
+        event = queue_mod.decision(key, approve, actor=args.actor, ts=_now(), note=args.note or "")
         update = {"company": row["company"], "job_title": row["job_title"],
                   "job_url": row["job_url"]}
         if approve:
@@ -434,6 +439,8 @@ def build_parser() -> argparse.ArgumentParser:
     se.set_defaults(func=cmd_evidence)
 
     so = sub.add_parser("positioning", help="Fact Lock check on a Positioning")
+    so.add_argument("action", nargs="?", choices=["check"], default="check",
+                    help="check is the only action (optional for compatibility)")
     so.add_argument("--file", required=True)
     so.add_argument("--bank", required=True)
     so.add_argument("--profile", required=True)
@@ -459,11 +466,23 @@ def build_parser() -> argparse.ArgumentParser:
     sq.add_argument("--actor", default="agent", choices=["agent", "user"])
     sq.add_argument("--decision", default="", help="e.g. approve/reject/confirmed")
     sq.add_argument("--note", default="")
+    # Same options as the top-level parser, accepted after the subcommand per
+    # SKILL.md. SUPPRESS so a pre-subcommand --data-dir value is not
+    # clobbered by the subparser's default (argparse defaults override
+    # values parsed by the parent parser).
+    sq.add_argument("--data-dir", default=argparse.SUPPRESS,
+                    help="CSV read model dir (accepted after the subcommand, per SKILL.md)")
+    sq.add_argument("--workspace", default=argparse.SUPPRESS,
+                    help="artifacts + memory dir (accepted after the subcommand, per SKILL.md)")
     sq.set_defaults(func=cmd_queue)
 
     sy = sub.add_parser("memory", help="career memory: events/funnel/gaps/strategy")
     sy.add_argument("action", choices=["events", "funnel", "gaps", "strategy"])
     sy.add_argument("--last", type=int, default=20)
+    sy.add_argument("--data-dir", default=argparse.SUPPRESS,
+                    help="CSV read model dir (accepted after the subcommand, per SKILL.md)")
+    sy.add_argument("--workspace", default=argparse.SUPPRESS,
+                    help="artifacts + memory dir (accepted after the subcommand, per SKILL.md)")
     sy.set_defaults(func=cmd_memory)
 
     sv = sub.add_parser("eval", help="agent evaluation against golden sets")
