@@ -37,8 +37,8 @@ _COMMON_TECH = {
     "nosql", "web", "app", "oss", "saas", "gpu", "cpu", "rpc", "orm",
     "iot", "cv", "nlp", "vpn", "cdn", "ci", "cd", "git", "ide", "tcp",
     "json", "xml", "csv", "html", "css", "js", "ts", "os", "ops", "ml",
-    "dl", "qa", "qa", "poc", "mvp", "agile", "scrum", "rest", "graphql",
-    "tcp", "udp", "grpc", "ws", "mq", "etl", "bi", "da", "ds", "dba",
+    "dl", "qa", "poc", "mvp", "agile", "scrum", "rest", "graphql",
+    "udp", "grpc", "ws", "mq", "etl", "bi", "da", "ds", "dba",
     "aigc", "rag", "gpt", "ocr", "asr", "tts", "rpa", "sa", "se", "pm",
     "hr", "it", "ai大模型", "大模型",
 }
@@ -96,18 +96,18 @@ def load_bank(path: str) -> dict[str, Evidence]:
         raise ValidationError(f"evidence bank is not valid JSON ({path}): {e}")
     entries = data.get("evidences", [])
     bank = {}
-    for e in entries:
+    for item in entries:
         ev = Evidence(
-            id=str(e.get("id", "")),
-            kind=str(e.get("kind", "other")),
-            title=str(e.get("title", "")),
-            organization=str(e.get("organization", "")),
-            period=str(e.get("period", "")),
-            role=str(e.get("role", "")),
-            facts=[str(f) for f in e.get("facts", [])],
-            artifacts=[str(a) for a in e.get("artifacts", [])],
-            verified_by=str(e.get("verified_by", "")),
-            notes=str(e.get("notes", "")),
+            id=str(item.get("id", "")),
+            kind=str(item.get("kind", "other")),
+            title=str(item.get("title", "")),
+            organization=str(item.get("organization", "")),
+            period=str(item.get("period", "")),
+            role=str(item.get("role", "")),
+            facts=[str(f) for f in item.get("facts", [])],
+            artifacts=[str(a) for a in item.get("artifacts", [])],
+            verified_by=str(item.get("verified_by", "")),
+            notes=str(item.get("notes", "")),
         )
         if ev.id in bank:
             raise ValidationError(f"duplicate evidence id in bank: {ev.id}")

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from typing import Any
 
 from .models import JDAnalysis, ValidationError, norm_key
 
@@ -89,7 +90,8 @@ def _exact_metrics(system, golden) -> dict:
 
 def score_analysis(system: JDAnalysis, golden: JDAnalysis) -> dict:
     """Score a produced JDAnalysis against a golden one, field by field."""
-    fields = {}
+    # Values are per-field metric dicts, plus one float (overall_f1).
+    fields: dict[str, Any] = {}
 
     sys_reqs = {_normalize(r.text) for r in system.requirements}
     gold_reqs = {_normalize(r.text) for r in golden.requirements}

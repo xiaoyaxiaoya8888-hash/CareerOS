@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import csv
 import os
-from typing import Iterable
+from collections.abc import Iterable
+
 
 class DashboardDialect(csv.excel):
     """The dashboard contract (docs/adr/0002): every field quoted, CRLF."""

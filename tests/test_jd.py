@@ -5,13 +5,13 @@ from careeros.models import JDAnalysis, Requirement
 
 
 def _analysis(**kw):
-    base = dict(
-        job_key="a|b|c", role_title="t", company="a", summary="",
-        responsibilities=[{"text": "负责推荐系统开发", "confidence": "high"}],
-        requirements=[Requirement(text="Python", kind="skill")],
-        tech_stack=["Python", "Redis"], keywords=["推荐系统"],
-        education_degree="本科", experience_years_min=1,
-    )
+    base = {
+        "job_key": "a|b|c", "role_title": "t", "company": "a", "summary": "",
+        "responsibilities": [{"text": "负责推荐系统开发", "confidence": "high"}],
+        "requirements": [Requirement(text="Python", kind="skill")],
+        "tech_stack": ["Python", "Redis"], "keywords": ["推荐系统"],
+        "education_degree": "本科", "experience_years_min": 1,
+    }
     base.update(kw)
     return JDAnalysis(**base)
 

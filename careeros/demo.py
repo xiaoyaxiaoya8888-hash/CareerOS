@@ -16,8 +16,13 @@ from __future__ import annotations
 import json
 import os
 
-from . import csvio, evidence as evidence_mod, matching as matching_mod, memory as memory_mod
-from . import positioning as positioning_mod, profile as profile_mod, queue as queue_mod
+from . import csvio
+from . import evidence as evidence_mod
+from . import matching as matching_mod
+from . import memory as memory_mod
+from . import positioning as positioning_mod
+from . import profile as profile_mod
+from . import queue as queue_mod
 from .models import ValidationError
 
 
@@ -110,8 +115,8 @@ def _run_checks(demo_dir: str) -> int:
         if not name.endswith(".json"):
             continue
         try:
-            report = matching_mod.load_report(os.path.join(reports_dir, name))
-            check = matching_mod.validate_report(report)
+            match_report = matching_mod.load_report(os.path.join(reports_dir, name))
+            check = matching_mod.validate_report(match_report)
             if check.ok:
                 _ok(f"match score: {name} -> {check.computed.score:.0f} "
                     f"({check.computed.tier}) consistent")
@@ -174,8 +179,8 @@ def _walkthrough(demo_dir: str) -> None:
                    and e.decision == "approved")
     print(f"  batch review (event log): {reviewed} decisions — "
           f"{approved} approved, {reviewed - approved} rejected")
-    print(f"  nothing auto-submitted: Submitted stages only come from a "
-          f"user-confirmed transition (Confirmation Gate)")
+    print("  nothing auto-submitted: Submitted stages only come from a "
+          "user-confirmed transition (Confirmation Gate)")
     reports_dir = _artifact_dir(demo_dir, "match_reports")
     gaps = memory_mod.gap_analysis(
         [os.path.join(reports_dir, f) for f in sorted(os.listdir(reports_dir))

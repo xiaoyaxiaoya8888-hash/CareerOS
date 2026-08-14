@@ -43,8 +43,9 @@ import socket
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 DEFAULT_BASE_URL = "https://api.deepseek.com"
 DEFAULT_MODEL = "deepseek-chat"
@@ -90,7 +91,7 @@ class ChatResult:
             self.usage = {}
 
 
-def config_from_env(env: dict | None = None) -> dict:
+def config_from_env(env: Mapping[str, str] | None = None) -> dict:
     env = os.environ if env is None else env
     base_url = env.get("CAREOS_LLM_BASE_URL", DEFAULT_BASE_URL).rstrip("/")
     try:
@@ -126,8 +127,8 @@ def _http_transport(payload: bytes, url: str, headers: dict,
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
-    except socket.timeout as e:
-        raise socket.timeout(f"timed out after {timeout}s") from e
+    except TimeoutError as e:
+        raise TimeoutError(f"timed out after {timeout}s") from e
     except urllib.error.URLError:
         # Keep the URLError type so the caller can classify a wrapped
         # timeout via .reason instead of lumping it into network errors.
@@ -185,7 +186,7 @@ class LlmClient:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         try:
             status, raw = self.transport(body, url, headers, self.timeout)
-        except socket.timeout as e:
+        except TimeoutError as e:
             raise LlmError("timeout", f"request timed out: {e}") from e
         except urllib.error.URLError as e:
             # urllib wraps handshake/connect timeouts in URLError, so the

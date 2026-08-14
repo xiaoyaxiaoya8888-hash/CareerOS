@@ -17,11 +17,10 @@ from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .matching import GapAnalysis, aggregate_gaps, load_report
 from .models import MemoryEvent, ValidationError
-from .queue import job_key
 
 _EVENT_TYPES = {
     "goal_set", "profile_confirmed", "lead_found", "jd_captured",

@@ -6,7 +6,6 @@ tests/ai_api/ (gated behind CAREOS_LLM_API_KEY).
 """
 
 import json
-import socket
 import threading
 import urllib.error
 
@@ -78,7 +77,7 @@ class TestChatHappyPath:
         assert payload["temperature"] == 0.2
         assert payload["max_tokens"] == 100
         assert payload["messages"][0]["role"] == "system"
-        url, headers, timeout = t.calls[0][1], t.calls[0][2], t.calls[0][3]
+        url, headers, _timeout = t.calls[0][1], t.calls[0][2], t.calls[0][3]
         assert url == "https://fake.local/chat/completions"
         assert headers["Authorization"] == "Bearer sk-test-123456"
 
@@ -153,7 +152,7 @@ class TestErrorClassification:
 
     def test_timeout(self, monkeypatch):
         monkeypatch.setattr(llm.time, "sleep", lambda s: None)
-        t = ScriptedTransport(socket.timeout("too slow"), socket.timeout("again"))
+        t = ScriptedTransport(TimeoutError("too slow"), TimeoutError("again"))
         c = make_client(t, max_retries=1)
         with pytest.raises(LlmError) as ei:
             c.chat([{"role": "user", "content": "x"}])
@@ -166,7 +165,7 @@ class TestErrorClassification:
         # handshake timeout was misclassified as network).
         monkeypatch.setattr(llm.time, "sleep", lambda s: None)
         wrapped = urllib.error.URLError(TimeoutError("handshake timed out"))
-        t = ScriptedTransport(wrapped, socket.timeout("again"))
+        t = ScriptedTransport(wrapped, TimeoutError("again"))
         c = make_client(t, max_retries=1)
         with pytest.raises(LlmError) as ei:
             c.chat([{"role": "user", "content": "x"}])
@@ -222,6 +221,19 @@ class TestConfig:
         with pytest.raises(LlmError) as ei:
             c.chat([])
         assert ei.value.kind == "config"
+
+    def test_constructor_falls_back_to_env(self, monkeypatch):
+        # LlmClient() reads config_from_env() as its default source; with
+        # no explicit arguments the ambient environment wins. Pinned here
+        # deterministically (the suite itself strips CAREOS_LLM_* — see
+        # conftest.py — so this test is the only place the fallback runs).
+        monkeypatch.setenv("CAREOS_LLM_API_KEY", "sk-env-key")
+        monkeypatch.setenv("CAREOS_LLM_BASE_URL", "https://api.example.com/v1/")
+        monkeypatch.setenv("CAREOS_LLM_MODEL", "m1")
+        c = LlmClient(transport=ScriptedTransport())
+        assert c.api_key == "sk-env-key"
+        assert c.base_url == "https://api.example.com/v1"
+        assert c.model == "m1"
 
     def test_env_config(self):
         cfg = llm.config_from_env({

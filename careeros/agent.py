@@ -30,8 +30,14 @@ import json
 from . import evidence as evidence_mod
 from . import matching as matching_mod
 from .llm import LlmClient, LlmError, get_client
-from .models import (JDAnalysis, JobProfile, MatchReport, Positioning,
-                     ValidationError, Verdict, norm_key)
+from .models import (
+    JDAnalysis,
+    JobProfile,
+    MatchReport,
+    Positioning,
+    ValidationError,
+    norm_key,
+)
 
 MAX_LLM_ROUNDS = 2  # initial + one repair — no repair loops
 
@@ -54,7 +60,7 @@ def build_job_profile(goal: str, client: LlmClient | None = None) -> JobProfile:
     if not goal.strip():
         raise ValidationError("goal must not be empty")
     client = client or get_client()
-    schema = {
+    schema: dict[str, object] = {
         "goal_text": goal, "role_families": [], "secondary_role_families": [],
         "roles_to_avoid": [], "seniority": "", "locations": [],
         "industries": [], "company_preferences": [],
@@ -65,8 +71,8 @@ def build_job_profile(goal: str, client: LlmClient | None = None) -> JobProfile:
     }
     rules = [
         f"goal_text 必须与用户原文逐字一致：{goal!r}",
-        "role_families 至少 1 项（如：AI/大模型应用开发、后端开发）；"
-        "用户没提到的方向一律不填，禁止脑补",
+        ("role_families 至少 1 项（如：AI/大模型应用开发、后端开发）；"
+         "用户没提到的方向一律不填，禁止脑补"),
         "locations 只填用户明确接受的城市",
         "compensation_min/max 为整数（元/月）或 null；只从原文提取，不猜测",
         "remote_policy 只能是 onsite / hybrid / remote 或空字符串",
@@ -111,7 +117,7 @@ def analyze_jd(jd_text: str, job_key: str, company: str = "",
     if "|" not in job_key:
         raise ValidationError(f"job_key must be company|title|url, got {job_key!r}")
     client = client or get_client()
-    schema = {
+    schema: dict[str, object] = {
         "job_key": job_key, "role_title": role_title, "company": company,
         "summary": "", "responsibilities": [],
         "requirements": [], "tech_stack": [], "keywords": [],
@@ -120,14 +126,14 @@ def analyze_jd(jd_text: str, job_key: str, company: str = "",
         "produced_at": _now(),
     }
     rules = [
-        f"job_key 必须原样输出：{job_key!r}；company 输出 {company!r}；"
-        f"role_title 输出 {role_title!r}（JD 中无岗位名时才可留空）",
+        (f"job_key 必须原样输出：{job_key!r}；company 输出 {company!r}；"
+         f"role_title 输出 {role_title!r}（JD 中无岗位名时才可留空）"),
         "summary 用一句话概括岗位做什么、招什么样的人",
         "responsibilities 忠实原文逐条提取，每条带 confidence：high/medium/low",
-        "requirements 忠实原文逐条提取，不得合并或改写；每条带 kind "
-        "(skill/education/experience/authorization/other)、must_have、confidence",
-        "must_have 只对 JD 明确写“必须/硬性/优先考虑且不可替代”的要求标 true，"
-        "禁止自行推断",
+        ("requirements 忠实原文逐条提取，不得合并或改写；每条带 kind "
+         "(skill/education/experience/authorization/other)、must_have、confidence"),
+        ("must_have 只对 JD 明确写“必须/硬性/优先考虑且不可替代”的要求标 true，"
+         "禁止自行推断"),
         "tech_stack 只提取 JD 中明确出现的技术栈词元",
         "keywords 提取 JD 关键信号词（如 AI 应用、RAG、校招）",
         "experience_years_min/max 为整数或 null；只从原文提取",
@@ -184,15 +190,15 @@ def judge_match(jd_analysis: JDAnalysis, candidate_profile: dict,
         ensure_ascii=False, indent=2,
     )
     rules = [
-        "requirements 中的每一条要求都必须有一条 verdict（requirement 逐字一致），"
-        "不得遗漏，不得合并多条要求",
-        "verdict 只能是 met / partial / gap：met=候选人有直接证据；"
-        "partial=部分相关但证据弱或需迁移；gap=无证据",
-        "candidate_evidence 填写支撑判定的证据（Evidence Bank 条目 id 或"
-        "候选人画像中的具体事实），禁止编造",
+        ("requirements 中的每一条要求都必须有一条 verdict（requirement 逐字一致），"
+         "不得遗漏，不得合并多条要求"),
+        ("verdict 只能是 met / partial / gap：met=候选人有直接证据；"
+         "partial=部分相关但证据弱或需迁移；gap=无证据"),
+        ("candidate_evidence 填写支撑判定的证据（Evidence Bank 条目 id 或"
+         "候选人画像中的具体事实），禁止编造"),
         "rationale 解释判定理由 —— 这是匹配度可解释性的来源，必须具体",
-        "禁止输出 score 或 tier 字段 —— 分数由引擎按公开公式计算，"
-        "任何手写分数都会被丢弃",
+        ("禁止输出 score 或 tier 字段 —— 分数由引擎按公开公式计算，"
+         "任何手写分数都会被丢弃"),
     ]
     system = ("你是 CareerOS 的岗位匹配裁判。逐条对照 JD 要求与候选人画像/证据库，"
               "给出可解释的判定。你只写判定与理由，不写分数。")
@@ -284,10 +290,10 @@ def build_positioning(jd_analysis: JDAnalysis, candidate_profile: dict,
     }, ensure_ascii=False, indent=2)
     rules = [
         "evidence_ids 只能使用下面证据库中真实存在的 id —— 这是硬性约束",
-        "claim 只允许 reorder / emphasize / rephrase 证据库中的事实；"
-        "不得引入证据库与候选人画像之外的任何实体、数字、公司、技能、成果",
-        "strength_level 只能是 reorder / emphasize / rephrase "
-        "（reorder < emphasize < rephrase，干预程度递增）",
+        ("claim 只允许 reorder / emphasize / rephrase 证据库中的事实；"
+         "不得引入证据库与候选人画像之外的任何实体、数字、公司、技能、成果"),
+        ("strength_level 只能是 reorder / emphasize / rephrase "
+         "（reorder < emphasize < rephrase，干预程度递增）"),
         "selected_experiences 选 2-4 个与本岗位最相关的证据 id",
         "每条 bullet 的 note 说明该改写对齐了 JD 的哪条要求",
         "excluded_claims 记录 JD 提及但候选人没有证据、因此不虚构的表述",

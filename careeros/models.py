@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import Any
 
 
 class ValidationError(Exception):
@@ -91,7 +90,7 @@ class JobProfile:
     updated_at: str = ""
 
     @classmethod
-    def from_dict(cls, d: dict) -> "JobProfile":
+    def from_dict(cls, d: dict) -> JobProfile:
         ctx = "job_profile"
         try:
             goal = _str(d, "goal_text", ctx)
@@ -126,11 +125,10 @@ class JobProfile:
             raise ValidationError(
                 "job_profile.role_families: at least one role family required"
             )
-        if self.compensation_min is not None and self.compensation_max is not None:
-            if self.compensation_min > self.compensation_max:
-                raise ValidationError(
-                    "job_profile.compensation: min exceeds max"
-                )
+        if (self.compensation_min is not None
+                and self.compensation_max is not None
+                and self.compensation_min > self.compensation_max):
+            raise ValidationError("job_profile.compensation: min exceeds max")
         if self.remote_policy not in ("", "onsite", "hybrid", "remote"):
             raise ValidationError(
                 f"job_profile.remote_policy: unknown policy {self.remote_policy!r}"
@@ -205,7 +203,7 @@ class JDAnalysis:
     produced_at: str = ""
 
     @classmethod
-    def from_dict(cls, d: dict) -> "JDAnalysis":
+    def from_dict(cls, d: dict) -> JDAnalysis:
         ctx = "jd_analysis"
         try:
             reqs = [
@@ -250,9 +248,10 @@ class JDAnalysis:
             raise ValidationError("jd_analysis.job_key: expected company|title|url")
         if not self.requirements:
             raise ValidationError("jd_analysis.requirements: must not be empty")
-        if self.experience_years_min is not None and self.experience_years_max is not None:
-            if self.experience_years_min > self.experience_years_max:
-                raise ValidationError("jd_analysis.experience_years: min exceeds max")
+        if (self.experience_years_min is not None
+                and self.experience_years_max is not None
+                and self.experience_years_min > self.experience_years_max):
+            raise ValidationError("jd_analysis.experience_years: min exceeds max")
 
     def to_dict(self) -> dict:
         return {
@@ -316,7 +315,7 @@ class MatchReport:
     produced_at: str = ""
 
     @classmethod
-    def from_dict(cls, d: dict) -> "MatchReport":
+    def from_dict(cls, d: dict) -> MatchReport:
         ctx = "match_report"
         try:
             verdicts = [
@@ -402,7 +401,7 @@ class Positioning:
     produced_at: str = ""
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Positioning":
+    def from_dict(cls, d: dict) -> Positioning:
         ctx = "positioning"
         try:
             level = _str(d, "strength_level", ctx, default="rephrase")

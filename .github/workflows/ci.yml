@@ -17,11 +17,17 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install the engine (zero runtime dependencies)
-        run: python -m pip install -e .
+      - name: Install the engine (zero runtime dependencies) + test tooling
+        run: python -m pip install -e ".[test]"
 
       - name: Unit tests
         run: python -m pytest
+
+      - name: Lint (ruff)
+        run: python -m ruff check .
+
+      - name: Typecheck (mypy)
+        run: python -m mypy careeros
 
       - name: Rebuild eval datasets deterministically
         run: python datasets/eval/build_datasets.py

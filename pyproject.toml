@@ -26,6 +26,15 @@ classifiers = [
 ]
 dependencies = []
 
+# Test tooling is deliberately NOT a runtime dependency (ADR-0006 keeps the
+# engine stdlib-only). CI and developers install it via `pip install -e ".[test]"`.
+[project.optional-dependencies]
+test = [
+  "pytest>=8",
+  "ruff>=0.9",
+  "mypy>=1.14",
+]
+
 [project.scripts]
 careeros = "careeros.cli:main"
 
@@ -36,3 +45,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["careeros"]

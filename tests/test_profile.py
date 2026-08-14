@@ -1,6 +1,5 @@
 """Job Profile: scaffold provenance, load/save, audit."""
 
-import json
 
 import pytest
 

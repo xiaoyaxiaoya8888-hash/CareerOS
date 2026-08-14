@@ -27,7 +27,6 @@ Interface:
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 
 from .models import MatchReport, ValidationError, Verdict, norm_key
@@ -107,12 +106,12 @@ def validate_report(report: MatchReport) -> ReportCheck:
     """Recompute the score from Verdicts and compare with the stored one."""
     computed = compute_score(report.verdicts)
     problems = []
-    if report.score is not None:
-        if abs(report.score - computed.score) > SCORE_TOLERANCE:
-            problems.append(
-                f"stated score {report.score} differs from computed "
-                f"{computed.score:.1f} by more than {SCORE_TOLERANCE}"
-            )
+    if (report.score is not None
+            and abs(report.score - computed.score) > SCORE_TOLERANCE):
+        problems.append(
+            f"stated score {report.score} differs from computed "
+            f"{computed.score:.1f} by more than {SCORE_TOLERANCE}"
+        )
     if report.tier and report.tier != computed.tier:
         problems.append(f"stated tier {report.tier!r} != computed {computed.tier!r}")
     return ReportCheck(

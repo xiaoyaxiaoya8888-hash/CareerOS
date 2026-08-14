@@ -18,10 +18,18 @@ import json
 import os
 import sys
 
-from . import agent as agent_mod, csvio, demo as demo_mod, eval as eval_mod
-from . import evidence as evidence_mod, jd as jd_mod, llm as llm_mod
-from . import matching as matching_mod, memory as memory_mod
-from . import profile as profile_mod, positioning as positioning_mod, queue as queue_mod
+from . import agent as agent_mod
+from . import csvio
+from . import demo as demo_mod
+from . import eval as eval_mod
+from . import evidence as evidence_mod
+from . import jd as jd_mod
+from . import llm as llm_mod
+from . import matching as matching_mod
+from . import memory as memory_mod
+from . import positioning as positioning_mod
+from . import profile as profile_mod
+from . import queue as queue_mod
 from .models import MemoryEvent, ValidationError
 
 JOB_POOL = "job_pool.csv"
@@ -172,7 +180,7 @@ def cmd_queue(args) -> int:
         if _find_row(rows, args.company, args.title, args.url or ""):
             print(f"lead already exists: {key}")
             return 1
-        row = {
+        lead_row = {
             "date_found": _now()[:10],
             "company": args.company,
             "job_title": args.title,
@@ -196,7 +204,7 @@ def cmd_queue(args) -> int:
         event = MemoryEvent(ts=_now(), actor=args.actor, type="lead_found",
                             job_key=key, to_stage="Pending",
                             note=f"source: {args.source or 'manual'}")
-        _record_and_upsert(args.workspace, args.data_dir, event, row, key_fields)
+        _record_and_upsert(args.workspace, args.data_dir, event, lead_row, key_fields)
         print(f"lead added: {key}")
         return 0
     if args.action == "review":
@@ -320,10 +328,10 @@ def cmd_memory(args) -> int:
         ] if os.path.isdir(reports_dir) else []
         gaps = memory_mod.gap_analysis(report_paths)
         if args.action == "gaps":
-            for e in gaps.entries:
-                print(f"[{e.severity_weight:>4.0f}] {e.requirement} "
-                      f"({e.kind}, seen {e.count}x)")
-                print(f"       -> {e.suggestion}")
+            for g in gaps.entries:
+                print(f"[{g.severity_weight:>4.0f}] {g.requirement} "
+                      f"({g.kind}, seen {g.count}x)")
+                print(f"       -> {g.suggestion}")
             if not gaps.entries:
                 print("no gaps recorded yet")
             return 0
@@ -335,7 +343,7 @@ def cmd_memory(args) -> int:
 
 def cmd_eval(args) -> int:
     if args.suite == "all":
-        suites = eval_mod.SUITES
+        suites = list(eval_mod.SUITES)
     else:
         suites = [args.suite]
     results = []

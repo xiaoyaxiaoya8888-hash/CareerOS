@@ -5,14 +5,13 @@ the deterministic engine validates every artifact, stamps every score, and
 runs the Fact Lock. No network — the client is a scripted stub.
 """
 
-import json
 
 import pytest
 
 from careeros import agent
-from careeros.evidence import CheckReport, Violation
+from careeros.evidence import CheckReport
 from careeros.llm import LlmError
-from careeros.models import (Evidence, JDAnalysis, Requirement, ValidationError)
+from careeros.models import Evidence, JDAnalysis, Requirement, ValidationError
 
 
 class FakeClient:
@@ -244,7 +243,7 @@ class TestBuildPositioning:
                              "evidence_ids": ["ev-1"], "note": "x"}],
             },
         )
-        positioning, report = agent.build_positioning(jd, CANDIDATE, BANK,
+        _, report = agent.build_positioning(jd, CANDIDATE, BANK,
                                                       client=c)
         assert report.ok
         assert len(c.prompts) == 2
@@ -264,7 +263,7 @@ class TestBuildPositioning:
                           "claim": "负责招聘平台后端开发",
                           "evidence_ids": ["fake-id"], "note": "x"}]},
         )
-        positioning, report = agent.build_positioning(jd, CANDIDATE, BANK, client=c)
+        _, report = agent.build_positioning(jd, CANDIDATE, BANK, client=c)
         assert not report.ok
         assert any(v.code == "unknown_evidence" for v in report.violations)
         assert len(c.prompts) == 2
@@ -281,7 +280,7 @@ class TestBuildPositioning:
             }],
         }
         c = FakeClient(draft, draft)  # repair round gets the same violating draft
-        positioning, report = agent.build_positioning(jd, CANDIDATE, BANK, client=c)
+        _, report = agent.build_positioning(jd, CANDIDATE, BANK, client=c)
         assert not report.ok
         assert any(v.code == "unverified_metric" for v in report.violations)
         assert len(c.prompts) == 2

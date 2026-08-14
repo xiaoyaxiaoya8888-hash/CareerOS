@@ -2,8 +2,7 @@
 
 import os
 
-from careeros import cli
-from careeros import csvio
+from careeros import cli, csvio
 
 JOB_POOL_HEADER = ["date_found", "company", "job_title", "role_family", "level",
                    "location", "remote_policy", "source", "job_url", "posted_date",

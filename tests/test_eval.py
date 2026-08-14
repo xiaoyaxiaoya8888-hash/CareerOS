@@ -4,7 +4,6 @@ import json
 
 import pytest
 
-from careeros import eval as eval_mod
 from careeros.eval import run
 
 JD_GOLDEN = {
@@ -107,7 +106,8 @@ def test_form_filling_suite(tmp_path):
 
 
 def test_unknown_suite_rejected(tmp_path):
-    from careeros.models import ValidationError
     import pytest
+
+    from careeros.models import ValidationError
     with pytest.raises(ValidationError, match="unknown suite"):
         run("vibes", str(tmp_path), str(tmp_path))

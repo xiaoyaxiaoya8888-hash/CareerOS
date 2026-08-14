@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from . import evidence as evidence_mod
 from . import jd as jd_mod
 from . import matching as matching_mod
-from .models import JDAnalysis, MatchReport, ValidationError, norm_key
+from .models import ValidationError, norm_key
 from .positioning import load as load_positioning
 
 SUITES = ("jd_parse", "matching", "fact_consistency", "form_filling")
@@ -140,7 +140,7 @@ def _run_fact_consistency(golden_dir: str, system_dir: str) -> SuiteResult:
     with open(labels_path, "r", encoding="utf-8") as f:
         labels = json.load(f)
     tp = fp = fn = 0
-    per_code = {}
+    per_code: dict[str, list[int]] = {}
     file_ok = 0
     for name, label in labels.items():
         sys_path = os.path.join(system_dir, name)
